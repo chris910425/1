@@ -38,6 +38,8 @@ Decks may be in Traditional Chinese (繁體中文). Copy the user's wording exac
 
 If the user wants a new component, icon, effect or brand tweak, add it to the library or brand files (not just the one deck), rebuild the gallery, check it in all three themes, and say it is now available for future decks.
 
+**Components the user pastes (standing instruction, 2026-12-02):** when the user pastes code or docs for an effect or component (for example from Magic UI), save it straight into the component library; do not ask where it goes. Steps: check the licence first (MIT, Apache and similar are fine; if there is none or it is unclear, ask before saving); rewrite it as plain HTML in `components/library.js` and `library.css` (React/Tailwind originals cannot be used as they are) and wire the colours to the brand tokens; add a gallery card, a row in `components/README.md` and the credit with licence; rebuild with `build.py`; test it in the themes and with reduced motion; add a row to `inspiration/README.md`; commit and push; then tell the user in plain language that it is available. Ambient (always-moving) components count as the slide's one ambient component (see BRAND.md).
+
 ## Git
 
 - Work on a branch per deck (e.g. `deck/<deck-name>`), or on the branch the session provides. When the user is happy with a deck, merge it into `main` for them.
