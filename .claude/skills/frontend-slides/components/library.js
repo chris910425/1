@@ -942,6 +942,90 @@
         }
     };
 
+    /* ===========================================
+       GLYPH MATRIX (continuous, ambient)
+       A grid of small glyphs where a few cells keep changing, fading out toward the bottom.
+       Adapted from Magic UI "Glyph Matrix" (MIT, magicui.design), rewritten for plain HTML:
+       no React; the colour comes from the brand tokens, so it follows the theme on its own.
+       data-glyphs="code" (default) | "math" | "hex" | "binary" | your own characters
+       data-color="muted" (default) | "ink" | "accent" | any CSS colour
+       data-cell="14" (cell size, px)  data-rate=".04" (share of cells changing per tick)
+       data-interval="90" (ms per tick)  data-fade=".6" (0 = no fade toward the bottom)
+       Ambient motion: max one per slide (see BRAND.md). Stops when its slide is hidden or it is off screen;
+       with reduced motion it shows one still frame.
+       =========================================== */
+    const GLYPH_SETS = { code: '01·•+*/\\<>=', math: '∑∫∂∇σλμΔπ+−×÷=≈∞', hex: '0123456789abcdef', binary: '01' };
+    const gmProbe = (() => { let c; return (css) => {            // any CSS colour (hex, rgb, hsl, oklch…) -> {r,g,b,a}
+        c = c || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        c.canvas.width = c.canvas.height = 1; c.clearRect(0, 0, 1, 1);
+        c.fillStyle = '#6B7280'; c.fillStyle = css;               // an invalid colour keeps the fallback
+        c.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return { r, g, b, a: a / 255 };
+    }; })();
+    R.glyphmatrix = {
+        mount(el) {
+            const cv = h('canvas', { 'aria-hidden': 'true' });
+            el.innerHTML = ''; el.appendChild(cv);
+            const num = (k, d) => (el.dataset[k] !== undefined && el.dataset[k] !== '' ? +el.dataset[k] : d);
+            const set = el.dataset.glyphs || 'code';
+            el._gm = { cv, ctx: cv.getContext('2d'), glyphs: Array.from(GLYPH_SETS[set] || set), cell: num('cell', 14), rate: num('rate', 0.04),
+                interval: num('interval', 90), fade: num('fade', 0.6), cols: 0, rows: 0, cells: [], alphas: [], raf: 0, last: 0, css: null, rgba: null, onscreen: true };
+            R.glyphmatrix.resize(el); R.glyphmatrix.draw(el);
+            if (window.ResizeObserver && !el._gmRO) { el._gmRO = new ResizeObserver(() => { if (el._gm) { R.glyphmatrix.resize(el); R.glyphmatrix.draw(el); } }); el._gmRO.observe(el); }
+            if (window.IntersectionObserver && !el._gmIO) { el._gmIO = new IntersectionObserver((es) => { if (el._gm) el._gm.onscreen = es[es.length - 1].isIntersecting; }); el._gmIO.observe(el); }
+        },
+        resize(el) {
+            const st = el._gm, w = el.clientWidth, hh = el.clientHeight; if (!w || !hh) return;
+            const rect = el.getBoundingClientRect(), scale = rect.width && w ? rect.width / w : 1;   // a deck stage may be scaled with a transform
+            const dpr = (window.devicePixelRatio || 1) * scale;
+            st.cv.width = Math.round(w * dpr); st.cv.height = Math.round(hh * dpr); st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            st.cols = Math.ceil(w / st.cell); st.rows = Math.ceil(hh / st.cell);
+            const n = st.cols * st.rows, pick = () => st.glyphs[Math.floor(Math.random() * st.glyphs.length)];
+            st.cells = Array.from({ length: n }, pick); st.alphas = Array.from({ length: n }, () => 0.05 + Math.random() * 0.35);
+        },
+        color(el) {                                                 // re-read each frame so a theme change shows at once; probe only when the value changes
+            const st = el._gm, spec = el.dataset.color || 'muted';
+            const css = /^(muted|ink|accent|rule)$/.test(spec) ? getComputedStyle(el).getPropertyValue('--' + spec).trim() : spec;
+            if (css !== st.css) { st.css = css; st.rgba = gmProbe(css || '#6B7280'); }
+            return st.rgba;
+        },
+        draw(el) {
+            const st = el._gm; if (!st || !st.cols) return;
+            const w = el.clientWidth, hh = el.clientHeight, ctx = st.ctx, mono = getComputedStyle(el).getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace';
+            ctx.clearRect(0, 0, w, hh);
+            ctx.font = `${st.cell - 2}px ${mono}`; ctx.textBaseline = 'top';
+            const { r, g, b, a: ca } = R.glyphmatrix.color(el);
+            for (let y = 0; y < st.rows; y++) {
+                const fade = st.fade > 0 ? 1 - (y / st.rows) * st.fade : 1;
+                for (let x = 0; x < st.cols; x++) {
+                    const i = y * st.cols + x;
+                    ctx.fillStyle = `rgba(${r},${g},${b},${st.alphas[i] * fade * ca})`;
+                    ctx.fillText(st.cells[i], x * st.cell, y * st.cell);
+                }
+            }
+        },
+        final(el) { if (!el._gm) R.glyphmatrix.mount(el); R.glyphmatrix.draw(el); },
+        play(el) {
+            if (!el._gm) R.glyphmatrix.mount(el);
+            const st = el._gm, slide = el.closest('.slide');
+            cancelAnimationFrame(st.raf);
+            const tick = (t) => {
+                if (!el.isConnected || !el.classList.contains('is-playing') || (slide && !slide.classList.contains('visible'))) return;
+                if (st.onscreen && t - st.last >= st.interval) {
+                    st.last = t;
+                    const total = st.cols * st.rows, n = Math.max(1, Math.floor(total * st.rate));
+                    for (let k = 0; k < n; k++) {
+                        const i = Math.floor(Math.random() * total);
+                        st.cells[i] = st.glyphs[Math.floor(Math.random() * st.glyphs.length)]; st.alphas[i] = 0.05 + Math.random() * 0.45;
+                    }
+                    R.glyphmatrix.draw(el);
+                }
+                st.raf = requestAnimationFrame(tick);
+            };
+            st.raf = requestAnimationFrame(tick);
+        }
+    };
+
     window.FSC = { play, update, mount, mountAll, wire, registry: R, iconSVG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => wire());
     else wire();

@@ -548,6 +548,10 @@ html[data-theme="slate"] .tone-mid { --paper: #cbc2b4; --panel: #b8ae9f; }
     .fsc-contract .sig path, .fsc-botanical .stem { stroke-dashoffset: 0 !important; animation: none !important; }
 }
 
+/* === GLYPH MATRIX ======================================== */
+.fsc-glyphmatrix { overflow: hidden; pointer-events: none; }
+.fsc-glyphmatrix canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
 </style>
     <style>
         /* ===========================================
@@ -754,6 +758,21 @@ html[data-theme="slate"] .tone-mid { --paper: #cbc2b4; --panel: #b8ae9f; }
                 <div class="bg-title"><small>MSBT · Life in Singapore</small><h3>One year at <span data-fx="underline">NTU</span>.</h3></div>
             </div></div>
             <div class="hd"><p class="use">Faint chain loop behind a title. Backgrounds stay quiet so the text leads.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:7">
+            <div class="hd"><h2>Glyph matrix · ambient</h2><code>data-fsc="glyphmatrix"</code></div>
+            <div class="frame" style="--w:1100;--h:560"><div class="inner"><div data-fsc="glyphmatrix"></div></div></div>
+            <div class="hd"><p class="use">A field of small characters where a few cells keep changing and the grid fades toward the bottom. Colour comes from the theme. Runs only while its slide is on screen.</p><button class="replay">Restart</button></div>
+        </article>
+
+        <article class="card" style="--span:5">
+            <div class="hd"><h2>Maths glyphs behind a title</h2><code>data-glyphs="math"</code></div>
+            <div class="frame" style="--w:1000;--h:560"><div class="inner bg-demo">
+                <div data-fsc="glyphmatrix" data-glyphs="math" data-cell="18" data-fade="0.8" style="position:absolute;left:0;top:0;width:1000px;height:560px"></div>
+                <div class="bg-title" style="left:70px;top:190px"><h3 style="font-size:96px">Pricing <span data-fx="underline">risk</span>.</h3></div>
+            </div></div>
+            <div class="hd"><p class="use">Presets: code, math, hex, binary, or your own characters. Keep it behind a title and keep the colour faint.</p><button class="replay">Replay</button></div>
         </article>
 
         <article class="card" style="--span:7">
@@ -1850,6 +1869,90 @@ window.FSC_ICONS = (function () {
             const name = el.dataset.name || 'olive', { vb, out } = botanicalSVG(name);
             el.classList.toggle('flip', el.dataset.flip === 'x');
             el.innerHTML = `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${out}</svg>`;
+        }
+    };
+
+    /* ===========================================
+       GLYPH MATRIX (continuous, ambient)
+       A grid of small glyphs where a few cells keep changing, fading out toward the bottom.
+       Adapted from Magic UI "Glyph Matrix" (MIT, magicui.design), rewritten for plain HTML:
+       no React; the colour comes from the brand tokens, so it follows the theme on its own.
+       data-glyphs="code" (default) | "math" | "hex" | "binary" | your own characters
+       data-color="muted" (default) | "ink" | "accent" | any CSS colour
+       data-cell="14" (cell size, px)  data-rate=".04" (share of cells changing per tick)
+       data-interval="90" (ms per tick)  data-fade=".6" (0 = no fade toward the bottom)
+       Ambient motion: max one per slide (see BRAND.md). Stops when its slide is hidden or it is off screen;
+       with reduced motion it shows one still frame.
+       =========================================== */
+    const GLYPH_SETS = { code: '01·•+*/\\<>=', math: '∑∫∂∇σλμΔπ+−×÷=≈∞', hex: '0123456789abcdef', binary: '01' };
+    const gmProbe = (() => { let c; return (css) => {            // any CSS colour (hex, rgb, hsl, oklch…) -> {r,g,b,a}
+        c = c || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        c.canvas.width = c.canvas.height = 1; c.clearRect(0, 0, 1, 1);
+        c.fillStyle = '#6B7280'; c.fillStyle = css;               // an invalid colour keeps the fallback
+        c.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return { r, g, b, a: a / 255 };
+    }; })();
+    R.glyphmatrix = {
+        mount(el) {
+            const cv = h('canvas', { 'aria-hidden': 'true' });
+            el.innerHTML = ''; el.appendChild(cv);
+            const num = (k, d) => (el.dataset[k] !== undefined && el.dataset[k] !== '' ? +el.dataset[k] : d);
+            const set = el.dataset.glyphs || 'code';
+            el._gm = { cv, ctx: cv.getContext('2d'), glyphs: Array.from(GLYPH_SETS[set] || set), cell: num('cell', 14), rate: num('rate', 0.04),
+                interval: num('interval', 90), fade: num('fade', 0.6), cols: 0, rows: 0, cells: [], alphas: [], raf: 0, last: 0, css: null, rgba: null, onscreen: true };
+            R.glyphmatrix.resize(el); R.glyphmatrix.draw(el);
+            if (window.ResizeObserver && !el._gmRO) { el._gmRO = new ResizeObserver(() => { if (el._gm) { R.glyphmatrix.resize(el); R.glyphmatrix.draw(el); } }); el._gmRO.observe(el); }
+            if (window.IntersectionObserver && !el._gmIO) { el._gmIO = new IntersectionObserver((es) => { if (el._gm) el._gm.onscreen = es[es.length - 1].isIntersecting; }); el._gmIO.observe(el); }
+        },
+        resize(el) {
+            const st = el._gm, w = el.clientWidth, hh = el.clientHeight; if (!w || !hh) return;
+            const rect = el.getBoundingClientRect(), scale = rect.width && w ? rect.width / w : 1;   // a deck stage may be scaled with a transform
+            const dpr = (window.devicePixelRatio || 1) * scale;
+            st.cv.width = Math.round(w * dpr); st.cv.height = Math.round(hh * dpr); st.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            st.cols = Math.ceil(w / st.cell); st.rows = Math.ceil(hh / st.cell);
+            const n = st.cols * st.rows, pick = () => st.glyphs[Math.floor(Math.random() * st.glyphs.length)];
+            st.cells = Array.from({ length: n }, pick); st.alphas = Array.from({ length: n }, () => 0.05 + Math.random() * 0.35);
+        },
+        color(el) {                                                 // re-read each frame so a theme change shows at once; probe only when the value changes
+            const st = el._gm, spec = el.dataset.color || 'muted';
+            const css = /^(muted|ink|accent|rule)$/.test(spec) ? getComputedStyle(el).getPropertyValue('--' + spec).trim() : spec;
+            if (css !== st.css) { st.css = css; st.rgba = gmProbe(css || '#6B7280'); }
+            return st.rgba;
+        },
+        draw(el) {
+            const st = el._gm; if (!st || !st.cols) return;
+            const w = el.clientWidth, hh = el.clientHeight, ctx = st.ctx, mono = getComputedStyle(el).getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace';
+            ctx.clearRect(0, 0, w, hh);
+            ctx.font = `${st.cell - 2}px ${mono}`; ctx.textBaseline = 'top';
+            const { r, g, b, a: ca } = R.glyphmatrix.color(el);
+            for (let y = 0; y < st.rows; y++) {
+                const fade = st.fade > 0 ? 1 - (y / st.rows) * st.fade : 1;
+                for (let x = 0; x < st.cols; x++) {
+                    const i = y * st.cols + x;
+                    ctx.fillStyle = `rgba(${r},${g},${b},${st.alphas[i] * fade * ca})`;
+                    ctx.fillText(st.cells[i], x * st.cell, y * st.cell);
+                }
+            }
+        },
+        final(el) { if (!el._gm) R.glyphmatrix.mount(el); R.glyphmatrix.draw(el); },
+        play(el) {
+            if (!el._gm) R.glyphmatrix.mount(el);
+            const st = el._gm, slide = el.closest('.slide');
+            cancelAnimationFrame(st.raf);
+            const tick = (t) => {
+                if (!el.isConnected || !el.classList.contains('is-playing') || (slide && !slide.classList.contains('visible'))) return;
+                if (st.onscreen && t - st.last >= st.interval) {
+                    st.last = t;
+                    const total = st.cols * st.rows, n = Math.max(1, Math.floor(total * st.rate));
+                    for (let k = 0; k < n; k++) {
+                        const i = Math.floor(Math.random() * total);
+                        st.cells[i] = st.glyphs[Math.floor(Math.random() * st.glyphs.length)]; st.alphas[i] = 0.05 + Math.random() * 0.45;
+                    }
+                    R.glyphmatrix.draw(el);
+                }
+                st.raf = requestAnimationFrame(tick);
+            };
+            st.raf = requestAnimationFrame(tick);
         }
     };
 

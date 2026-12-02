@@ -432,3 +432,7 @@
     .fsc-contract li, .fsc-contract .seal, .fsc-scales .chips span, .fsc-botanical .lf { opacity: 1 !important; animation: none !important; transform: none !important; }
     .fsc-contract .sig path, .fsc-botanical .stem { stroke-dashoffset: 0 !important; animation: none !important; }
 }
+
+/* === GLYPH MATRIX ======================================== */
+.fsc-glyphmatrix { overflow: hidden; pointer-events: none; }
+.fsc-glyphmatrix canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
