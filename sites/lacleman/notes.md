@@ -64,5 +64,21 @@ Compliance note: a MAS-regulated trading context: avoid return/performance claim
 - Where it lives: its own **private** repo (recommended, company work) vs this public repo.
 - Screenshots of the references.
 
-## Decisions
-(none yet)
+## Decisions (2026-12-02)
+- **No tagline / one-line slogan.** The earlier "how quant research turns into market insight" line is dropped.
+- **Language: English only.**
+- **Data: illustrative sample data**, always labelled "illustrative".
+- **Look: white background, professional.** Direction A/B no longer open: start from white and keep it serious. (Dark sections only if the user later asks.)
+- **Domain:** lacleman.co is bought. Not live yet: first a private demo, go live only after everything is confirmed.
+- **Order of work: look first, content later.**
+- **Where it lives:** private repo `chris910425/lacleman-site` (to be created by the user; Claude could not create it from the cloud). Demo built there, not in this public repo.
+- "1" repo keeps its name (user said do not rename).
+
+## Lacleman brand, measured from the user's slide PDF (Project 2 deck, Sep 2026)
+Logo = wordmark "LΛCLEMAN": all caps, light serif, the A is a bare chevron (no crossbar). Two blues inside the logo:
+- **Logo blue `#1B61AC`** (main letters), **cyan `#00A2E9`** (the chevron).
+- Slide title/rule blue `#1F5FA9` (same family as the logo blue).
+- Ink (body text) `#23373B` (dark teal-grey), page ground `#FAFAFA`.
+- Slides use a thin blue hairline under the header, Computer-Modern-style maths, schematic charts labelled "illustrative", and a viridis-purple surface plot.
+How it was measured: the PDF holds the logo as an embedded image with a transparency mask (1368×252 px). Extract it with `pdfimages -png`, keep only fully opaque pixels, count the colours. Better source for the real site: ask the user for the logo as SVG.
+
