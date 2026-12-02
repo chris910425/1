@@ -5,7 +5,7 @@ Reusable animated HTML components for brand decks. They read only the brand toke
 - `library.css`: component styles (one `/* === NAME === */` section per component)
 - `library.js`: builds and animates components; exposes `window.FSC`
 - `vendor/rough-notation.js`: [Rough Notation](https://roughnotation.com) (MIT) for hand-drawn text effects. Paste it before `library.js` whenever a deck uses `underline`, `circle`, `highlight`, `strike`, `box`, `bracket` or `crossed`; keep its license header.
-- `glyphmatrix` is adapted from Magic UI's "Glyph Matrix" (MIT, magicui.design), rewritten from React to plain HTML and wired to the brand tokens.
+- `glyphmatrix`, `animatedlist` and the `sweep` text effect are adapted from Magic UI (MIT, magicui.design): Glyph Matrix, Animated List (dillionverma) and Dia Text Reveal (credit @chishiyac). They were rewritten from React to plain HTML and wired to the brand tokens.
 - `layouts.css`: Swiss pitch-document slide layouts (section header, giant word, ranked bars, big numbers, process steps, statement, panel backgrounds). Signature of the Index theme, usable in every theme. Examples: `brand/themes/index.html`.
 - `geo.js`: map outlines (Singapore + Southeast/East Asia land) from Natural Earth, public domain. Paste it before `library.js` whenever a deck uses `sgmap`, `sgdots`, `mrt` or `flight`.
 - `icons.js`: icon + character drawings (`window.FSC_ICONS`). Paste it **before** `library.js` whenever a deck uses icons, characters, `iconset` or `actors`.
@@ -38,6 +38,7 @@ Reusable animated HTML components for brand decks. They read only the brand toke
 | `candle` | Candlestick chart: hollow = up, filled = down, accent = the candle you discuss; optional volume, moving average, last-price tag, event note | Price action, volatility, event studies, market structure | JSON child (below) | 900–1200 × 480–560 |
 | `chainloop` | **Continuous**: new blocks are mined on the right (accent, "mining…" → hash), link to the chain, and the chain glides left forever | Title/section slides about blockchains; `data-mode="bg"` for a faint ambient background band | `data-start`, `data-speed` (s per block, default 1.3; bg 2), `data-block` (block width px), `data-mode="bg"` | full slide width × 200–260 |
 | `glyphmatrix` | **Continuous**: a grid of small characters where a few cells keep changing; fades toward the bottom; colour follows the theme | Faint texture behind a title or hero (web pages too); `data-glyphs="math"` for finance and research | `data-glyphs="code\|math\|hex\|binary\|your own"`, `data-color="muted\|ink\|accent\|CSS colour"`, `data-cell`, `data-rate`, `data-interval`, `data-fade` | any, usually full slide width × 300–620 |
+| `animatedlist` | Items arrive one by one; each new one grows in at the top and pushes the older ones down; bottom edge fades | Notifications, transaction feed, events, a build-up of steps or claims | child `<li>` (any HTML; `class="accent"` on one) or JSON `{ "items": [{ "title", "text", "meta", "accent" }] }`; `data-delay` (ms), `data-direction="up\|down"`, `data-fade="off"` | 700–900 × 560–760 |
 | `sgmap` | Real Singapore outline draws in, places drop in as pins, a route travels between them (scale bar + north arrow) | "My places", itineraries, where things happen | JSON `{ "places": [{ "name", "lat", "lon", "note"?, "side"?: "left|right|top|bottom" }], "route": true, "title"? }` (first place = home, accent) | 1100–1600 × 640–900 |
 | `sgdots` | Singapore as a dot matrix rippling out from home, with labelled hotspots | Section openers, "where I've been", network/coverage ideas | JSON `{ "home": {lat, lon}, "places": [...], "spacing": 13, "caption"? }` | 1100–1600 × 640–900 |
 | `mrt` | MRT-style line diagram; a train stops at each station, passed stations light up | Commutes, timelines told as a journey, step sequences | JSON `{ "line", "color"?, "caption"?, "stations": [{ "name", "code"?, "note"? }] }` (3–9 stations) | 1500–1700 × 380–460 |
@@ -73,6 +74,7 @@ Wrap a word or phrase: `<h2>Settlement becomes <span data-fx="underline">final</
 | `crossed` | Hand-drawn cross-out | |
 | `strike` | Hand-drawn strike-through, then the replacement appears | `data-to="seconds"` |
 | `cycle` | Swaps through words and stops on the last one (accent) | `data-words="faster|cheaper|final"` |
+| `sweep` | A colour band sweeps across the text, which then settles on its normal colour; with `data-words` it sweeps each phrase in turn and stops on the last | `data-words`, `data-colors="var(--accent)\|…"`, `data-duration` (s), `data-delay` (s), `data-pause` (ms); `data-repeat` loops (ambient: counts as the slide's one ambient component) |
 | `words` | Words rise one by one (good for a whole title); Chinese text without spaces rises character by character | |
 | `type` | Typewriter with caret | |
 | `scramble` | Hex scramble that resolves into the word | |

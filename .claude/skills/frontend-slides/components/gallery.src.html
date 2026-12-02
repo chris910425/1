@@ -156,6 +156,7 @@
                 <div><small>highlight</small><p>Money is now <span data-fx="highlight">programmable</span>.</p></div>
                 <div><small>strike → replace</small><p>Settles in <span data-fx="strike" data-to="seconds">T+2 days</span></p></div>
                 <div><small>cycle (stops on last)</small><p>Payments that are <span data-fx="cycle" data-words="faster|cheaper|final">faster</span></p></div>
+                <div><small>sweep</small><p>Payments that are <span data-fx="sweep" data-words="faster|cheaper|final">faster</span></p></div>
                 <div><small>box</small><p>Keys are <span data-fx="box">yours</span>.</p></div>
                 <div><small>bracket</small><p><span data-fx="bracket">Not your keys, not your coins.</span></p></div>
                 <div><small>crossed off</small><p>Middlemen: <span data-fx="crossed">required</span></p></div>
@@ -231,6 +232,20 @@
                 <div class="bg-title" style="left:70px;top:190px"><h3 style="font-size:96px">Pricing <span data-fx="underline">risk</span>.</h3></div>
             </div></div>
             <div class="hd"><p class="use">Presets: code, math, hex, binary, or your own characters. Keep it behind a title and keep the colour faint.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:5">
+            <div class="hd"><h2>Animated list</h2><code>data-fsc="animatedlist"</code></div>
+            <div class="frame" style="--w:800;--h:680"><div class="inner"><div data-fsc="animatedlist" data-delay="900" style="padding:20px"></div></div></div>
+            <div class="hd"><p class="use">Notifications, events or steps that arrive one by one and push the older ones down. Items are child &lt;li&gt; elements or JSON; one can be the accent.</p><button class="replay">Restart</button></div>
+        </article>
+
+        <article class="card" style="--span:7">
+            <div class="hd"><h2>Text sweep</h2><code>data-fx="sweep"</code></div>
+            <div class="frame" style="--w:1100;--h:680"><div class="inner bg-demo">
+                <div class="bg-title" style="left:80px;top:170px"><h3 style="font-size:72px;white-space:nowrap">Payments<br>that are <span data-fx="sweep" data-words="faster|cheaper|final" data-duration="1.3">faster</span>.</h3></div>
+            </div></div>
+            <div class="hd"><p class="use">A colour band sweeps across the words, which then settle on the normal text colour. Give data-words to rotate phrases (stops on the last). Works inline in any title.</p><button class="replay">Replay</button></div>
         </article>
 
         <article class="card" style="--span:7">

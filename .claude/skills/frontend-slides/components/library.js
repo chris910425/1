@@ -476,6 +476,54 @@
         el._rn = ann; ann.show();
     }
 
+    /* --- TEXT SWEEP (data-fx="sweep") ---
+       A colour band sweeps across the text, then the text settles on its normal colour.
+       Adapted from Magic UI "Dia Text Reveal" (MIT, credit @chishiyac), rewritten for plain HTML.
+       data-words="faster|cheaper|final"  rotate through phrases (stops on the last; add data-repeat to loop = ambient)
+       data-colors="var(--accent)|var(--muted)|var(--accent)"  colours inside the band (any CSS colours)
+       data-duration="1.5" (s per sweep)  data-delay="0" (s)  data-pause="700" (ms between phrases) */
+    const SW_HALF = 17, SW_START = -SW_HALF, SW_END = 100 + SW_HALF;
+    const swEase = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function swGradient(pos, colors, text) {
+        const a = pos - SW_HALF, b = pos + SW_HALF;
+        if (a >= 100) return `linear-gradient(90deg, ${text}, ${text})`;
+        const n = colors.length, p = [];
+        if (a > 0) p.push(`${text} 0%`, `${text} ${a.toFixed(2)}%`);
+        colors.forEach((c, i) => p.push(`${c} ${(n === 1 ? pos : a + (i / (n - 1)) * SW_HALF * 2).toFixed(2)}%`));
+        if (b < 100) p.push(`transparent ${b.toFixed(2)}%`, 'transparent 100%');
+        return `linear-gradient(90deg, ${p.join(', ')})`;
+    }
+    function swMeasure(s, words) {
+        const g = s.cloneNode(); g.removeAttribute('style');
+        Object.assign(g.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'nowrap', width: 'auto' });
+        s.parentNode.appendChild(g);
+        const w = words.map((t) => { g.textContent = t; return g.offsetWidth + 1; });
+        g.remove(); return w;
+    }
+    function sweepRun(el, later) {
+        const s = el.querySelector('.fx-s'), ws = el.dataset.words.split('|'), token = (el._swTok = (el._swTok || 0) + 1);
+        const dur = +(el.dataset.duration || 1.5) * 1000, delay = +(el.dataset.delay || 0) * 1000, pause = +(el.dataset.pause || 700), repeat = el.dataset.repeat !== undefined;
+        const colors = (el.dataset.colors || 'var(--accent)|var(--muted)|var(--accent)').split('|'), text = getComputedStyle(el).color;
+        const widths = ws.length > 1 ? swMeasure(s, ws) : null;
+        if (widths) Object.assign(s.style, { display: 'inline-block', overflow: 'clip', verticalAlign: 'baseline', transition: 'width .4s cubic-bezier(.4,0,.2,1)' });
+        let i = 0;
+        const run = () => {
+            s.textContent = ws[i]; if (widths) s.style.width = widths[i] + 'px';
+            s.classList.add('sweeping');
+            const t0 = performance.now() + delay;
+            const tick = (now) => {
+                if (!el.isConnected || el._swTok !== token || !el.classList.contains('is-playing')) return;
+                const p = Math.min(Math.max((now - t0) / dur, 0), 1);
+                s.style.backgroundImage = swGradient(SW_START + (SW_END - SW_START) * swEase(p), colors, text);
+                if (p < 1) return requestAnimationFrame(tick);
+                s.classList.remove('sweeping'); s.style.backgroundImage = '';
+                if (i < ws.length - 1 || repeat) { i = (i + 1) % ws.length; later(run, pause); }
+            };
+            requestAnimationFrame(tick);
+        };
+        run();
+    }
+
     R.fx = {
         inline: true,
         mount(el) {
@@ -484,6 +532,7 @@
             if (kind === 'strike') el.innerHTML = `<span class="fx-old"><span class="fx-t">${text}</span></span>${el.dataset.to ? ` <span class="fx-to">${el.dataset.to}</span>` : ''}`;
             else if (kind === 'words') el.innerHTML = (/\s/.test(text.trim()) ? text.trim().split(/\s+/) : [...text.trim()]).map((w, i) => `<span class="fx-w" style="--i:${i}">${w}</span>`).join(/\s/.test(text.trim()) ? ' ' : '');
             else if (kind === 'cycle') { const ws = (el.dataset.words || text).split('|'); el.dataset.words = ws.join('|'); el.innerHTML = `<span class="fx-c">${ws[0]}</span>`; }
+            else if (kind === 'sweep') { const ws = (el.dataset.words || text).split('|'); el.dataset.words = ws.join('|'); el.innerHTML = `<span class="fx-s">${ws[0]}</span>`; }
             else if (kind === 'count') el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || '');
             else el.innerHTML = `<span class="fx-t">${text}</span>`;
         },
@@ -503,6 +552,8 @@
             } else if (kind === 'cycle') {
                 const ws = el.dataset.words.split('|'), c = el.querySelector('.fx-c');
                 ws.forEach((w, i) => i && later(() => { c.classList.remove('in'); void c.offsetWidth; c.textContent = w; c.classList.add('in'); if (i === ws.length - 1) c.classList.add('last'); }, 400 + i * 1100));
+            } else if (kind === 'sweep') {
+                sweepRun(el, later);
             } else if (kind === 'count') {
                 const to = parseFloat(el.dataset.to || text), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1400;
                 const f = (v) => (el.dataset.prefix || '') + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (el.dataset.suffix || '');
@@ -515,7 +566,8 @@
             if (RN_TYPES[k]) roughAnnotate(el, false);
             if (k === 'type' || k === 'scramble') el.querySelector('.fx-t').textContent = el.dataset.text;
             if (k === 'cycle') { const ws = el.dataset.words.split('|'); const c = el.querySelector('.fx-c'); c.textContent = ws[ws.length - 1]; c.classList.add('last'); }
-            if (k === 'count') { const dec = +(el.dataset.dec || 0); el.textContent = (el.dataset.prefix || '') + parseFloat(el.dataset.to).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (el.dataset.suffix || ''); }
+            if (k === 'sweep') { const ws = el.dataset.words.split('|'), s = el.querySelector('.fx-s'); el._swTok = (el._swTok || 0) + 1; s.textContent = ws[ws.length - 1]; s.classList.remove('sweeping'); s.style.backgroundImage = ''; }
+                        if (k === 'count') { const dec = +(el.dataset.dec || 0); el.textContent = (el.dataset.prefix || '') + parseFloat(el.dataset.to).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (el.dataset.suffix || ''); }
         }
     };
 
@@ -1024,6 +1076,46 @@
             };
             st.raf = requestAnimationFrame(tick);
         }
+    };
+
+    /* ===========================================
+       ANIMATED LIST
+       Items arrive one after another; each new one grows in at the top and pushes the older ones down.
+       Adapted from Magic UI "Animated List" (MIT, credit dillionverma), rewritten for plain HTML.
+       Items: child <li> elements (any HTML inside), or JSON
+         { "items": [{ "title": "Payment received", "text": "+10,000 USDC from Alice", "meta": "2s ago", "accent": true }] }
+       data-delay="1000" (ms between items)  data-direction="up" (newest on top, default) | "down" (newest at the bottom)
+       data-fade="off" (default fades the bottom edge)
+       Plays once; Restart replays. =========================================== */
+    R.animatedlist = {
+        mount(el) {
+            const lis = [...el.querySelectorAll(':scope > li')].map((li) => ({ html: li.innerHTML, accent: li.classList.contains('accent') }));
+            let items = lis;
+            if (!items.length) {
+                const d = readJSON(el) || { items: [
+                    { title: 'Payment received', text: '+10,000 USDC from Alice', meta: '2s ago' },
+                    { title: 'Block 21,004,512 confirmed', text: '12 transactions', meta: '12s ago' },
+                    { title: 'Transfer settled', text: 'Bob received 250 EURC', meta: '1m ago', accent: true },
+                    { title: 'Wallet connected', text: 'Hardware key verified', meta: '3m ago' },
+                    { title: 'Gas fee low', text: 'Good time to send', meta: '5m ago' }] };
+                items = d.items.map((i) => ({ html: `<b>${i.title}</b>${i.text ? `<span>${i.text}</span>` : ''}${i.meta ? `<em>${i.meta}</em>` : ''}`, accent: !!i.accent }));
+            }
+            el.classList.toggle('nofade', el.dataset.fade === 'off');
+            el._al = { items };
+            el.innerHTML = '<div class="al"></div>';
+        },
+        add(el, item, instant) {
+            const list = el.querySelector('.al'), w = h('div', { class: 'al-item' });
+            w.innerHTML = `<div class="al-in"><div class="al-card${item.accent ? ' accent' : ''}">${item.html}</div></div>`;
+            if (el.dataset.direction === 'down') list.appendChild(w); else list.prepend(w);
+            if (instant) w.classList.add('in'); else { void w.offsetWidth; requestAnimationFrame(() => w.classList.add('in')); }
+        },
+        play(el, later) {
+            el.querySelector('.al').innerHTML = '';
+            const delay = +(el.dataset.delay || 1000);
+            el._al.items.forEach((item, i) => later(() => R.animatedlist.add(el, item), 300 + i * delay));
+        },
+        final(el) { el.querySelector('.al').innerHTML = ''; el._al.items.forEach((item) => R.animatedlist.add(el, item, true)); }
     };
 
     window.FSC = { play, update, mount, mountAll, wire, registry: R, iconSVG };
