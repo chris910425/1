@@ -71,7 +71,7 @@ Compliance note: a MAS-regulated trading context: avoid return/performance claim
 - **Look: white background, professional.** Direction A/B no longer open: start from white and keep it serious. (Dark sections only if the user later asks.)
 - **Domain:** lacleman.co is bought. Not live yet: first a private demo, go live only after everything is confirmed.
 - **Order of work: look first, content later.**
-- **Where it lives:** private repo `chris910425/lacleman-site` (to be created by the user; Claude could not create it from the cloud). Demo built there, not in this public repo.
+- **Where it lives:** private repo `chris910425/lacleman-site` (created by the user 2026-12-02). First design is on its branch `design/first-pass`; its own `NOTES.md` holds the design decisions, placeholders and open items. Keep the site's work and notes there, not in this public repo.
 - "1" repo keeps its name (user said do not rename).
 
 ## Lacleman brand, measured from the user's slide PDF (Project 2 deck, Sep 2026)
