@@ -1118,6 +1118,217 @@
         final(el) { el.querySelector('.al').innerHTML = ''; el._al.items.forEach((item) => R.animatedlist.add(el, item, true)); }
     };
 
+    /* ===========================================
+       INTERACTION + TEXT EFFECTS, adapted from Magic UI (MIT, magicui.design), rewritten for plain HTML,
+       colours from the brand tokens. Credits: Interactive Hover Button (@AayushBharti), Magic Card (dillionverma,
+       Yeom-JinHo), Morphing Text (@luis-code), Progressive Blur (magicui), Ripple Button (@Sidd5arth), Video Text (magicui).
+       hoverbutton, magiccard and ripplebutton react to the mouse (web pages, on-screen decks); in a deck each one also
+       plays a short automatic demo when its slide appears, so it reads without a mouse.
+       =========================================== */
+    const ARROW = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const scaleOf = (el) => (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1) || 1;   // stage transform scale
+
+    /* --- HOVER BUTTON ---  data-text="Get started"  data-href="#contact" (makes it a link)
+       The dot grows to fill the button, the label slides out and a second label with an arrow slides in. */
+    R.hoverbutton = {
+        inline: true,
+        mount(el) {
+            const label = el.dataset.text || el.textContent.trim() || 'Button';
+            el.dataset.text = label;
+            const b = h(el.dataset.href ? 'a' : 'button', el.dataset.href ? { class: 'hb', href: el.dataset.href } : { class: 'hb', type: 'button' });
+            b.innerHTML = `<span class="hb-main"><i class="hb-dot"></i><span class="hb-t">${label}</span></span><span class="hb-in"><span>${label}</span>${ARROW}</span>`;
+            const grow = () => b.style.setProperty('--k', Math.ceil(Math.hypot(b.offsetWidth, b.offsetHeight) / 5) + 2);
+            b.addEventListener('pointerenter', grow); b.addEventListener('focus', grow);
+            el.innerHTML = ''; el.appendChild(b); el._hb = { b, grow };
+        },
+        play(el, later) { const { b, grow } = el._hb; grow(); b.classList.remove('hot'); later(() => b.classList.add('hot'), 700); later(() => b.classList.remove('hot'), 2400); },
+        final(el) { el._hb.b.classList.remove('hot'); }
+    };
+
+    /* --- MAGIC CARD ---  Child elements are the card content.
+       data-mode="gradient" (default) | "orb"   data-size="240" (spotlight px)
+       A spotlight follows the pointer: the border lights up and the card glows (orb: a soft blurred ball follows). */
+    R.magiccard = {
+        mount(el) {
+            const inner = el.innerHTML.trim() || '<div style="padding:40px"><b style="font-size:34px">Hover me</b><p style="margin-top:12px;color:var(--muted);font-size:24px">A spotlight follows the pointer and lights up the border.</p></div>';
+            const orb = el.dataset.mode === 'orb';
+            el.style.setProperty('--mc-size', (el.dataset.size || 240) + 'px');
+            el.classList.toggle('orb', orb);
+            el.innerHTML = `${orb ? '<i class="mc-orb"></i>' : '<i class="mc-glow"></i>'}<div class="mc-body">${inner}</div>`;
+            const set = (x, y) => { el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px'); };
+            el._mc = { set, hover: false };
+            el.onpointermove = (e) => { const r = el.getBoundingClientRect(), k = scaleOf(el); el._mc.hover = true; el.classList.add('on'); set((e.clientX - r.left) / k, (e.clientY - r.top) / k); };
+            el.onpointerleave = () => { el._mc.hover = false; el.classList.remove('on'); set(-999, -999); };
+            set(-999, -999);
+        },
+        play(el) {
+            const st = el._mc, t0 = performance.now(), dur = 2600, tok = (st.tok = (st.tok || 0) + 1);
+            const tick = (now) => {
+                if (!el.isConnected || st.tok !== tok || st.hover || !el.classList.contains('is-playing')) return;
+                const p = (now - t0) / dur;
+                if (p >= 1) { el.classList.remove('on'); st.set(-999, -999); return; }
+                el.classList.add('on'); st.set(el.offsetWidth * (0.08 + 0.84 * p), el.offsetHeight * (0.5 + 0.18 * Math.sin(p * Math.PI * 2)));
+                requestAnimationFrame(tick);
+            };
+            setTimeout(() => requestAnimationFrame(tick), 500);
+        },
+        final(el) { el.classList.remove('on'); el._mc.set(-999, -999); }
+    };
+
+    /* --- MORPHING TEXT ---  data-texts="Hello|World|Bonjour"   data-size="140" (px)   data-loop (keep morphing forever = ambient)
+       One phrase melts into the next (blur + threshold). Without data-loop it stops on the last phrase. */
+    const mtFilter = () => {
+        if (document.getElementById('fsc-threshold')) return;
+        const d = document.createElement('div');
+        d.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fsc-threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter></svg>';
+        document.body.appendChild(d.firstChild);
+    };
+    R.morphtext = {
+        mount(el) {
+            mtFilter();
+            const texts = (el.dataset.texts || 'Trustless|Borderless|Programmable').split('|');
+            el.style.setProperty('--mt-size', (el.dataset.size || 140) + 'px');
+            el.innerHTML = `<div class="mt"><span></span><span></span></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${texts.join(', ')}</span>`;
+            const [a, b] = el.querySelectorAll('.mt span');
+            el._mt = { texts, a, b, cur: 0, raf: 0 };
+            R.morphtext.show(el, 0);
+            R.morphtext.fit(el);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => el._mt && R.morphtext.fit(el));
+        },
+        fit(el) {             // shrink the size if the widest phrase would not fit the box
+            const w = el.clientWidth, cs = getComputedStyle(el), base = +(el.dataset.size || 140); if (!w) return;
+            const fam = cs.getPropertyValue('--font-display').trim() || cs.fontFamily, wt = cs.getPropertyValue('--display-weight').trim() || 700, up = cs.getPropertyValue('--display-case').trim() === 'uppercase';
+            const x = document.createElement('canvas').getContext('2d'); x.font = `${wt} ${base}px ${fam}`;
+            const widest = Math.max(...el._mt.texts.map((t) => x.measureText(up ? t.toUpperCase() : t).width)) * (1 + parseFloat(cs.getPropertyValue('--display-tracking')) || 1);
+            el.style.setProperty('--mt-size', Math.floor(base * Math.min(1, (w * 0.9) / widest)) + 'px');
+        },
+        show(el, cur) {                                       // a sharp phrase, nothing behind it
+            const { a, b, texts } = el._mt; el._mt.cur = cur;
+            a.textContent = texts[cur]; a.style.filter = 'none'; a.style.opacity = 1; b.style.opacity = 0; b.textContent = texts[(cur + 1) % texts.length];
+        },
+        final(el) { R.morphtext.show(el, el._mt.texts.length - 1); },
+        play(el) {
+            const st = el._mt, loop = el.dataset.loop !== undefined, n = st.texts.length, MORPH = 1.5, COOL = 0.6, tok = (st.tok = (st.tok || 0) + 1);
+            cancelAnimationFrame(st.raf); R.morphtext.show(el, 0);
+            if (n < 2) return;
+            let last = performance.now(), phase = 'cool', t = 0;
+            const tick = (now) => {
+                if (!el.isConnected || st.tok !== tok || !el.classList.contains('is-playing')) return;
+                const dt = (now - last) / 1000; last = now; t += dt;
+                if (phase === 'cool' && t >= COOL) { phase = 'morph'; t = 0; }
+                if (phase === 'morph') {
+                    const f = Math.min(t / MORPH, 1), g = 1 - f;
+                    st.b.textContent = st.texts[(st.cur + 1) % n];
+                    st.b.style.filter = `blur(${Math.min(8 / Math.max(f, 1e-4) - 8, 100)}px)`; st.b.style.opacity = Math.pow(f, 0.4);
+                    st.a.style.filter = `blur(${Math.min(8 / Math.max(g, 1e-4) - 8, 100)}px)`; st.a.style.opacity = Math.pow(g, 0.4);
+                    if (f >= 1) { R.morphtext.show(el, (st.cur + 1) % n); phase = 'cool'; t = 0; if (!loop && st.cur === n - 1) return; }
+                }
+                st.raf = requestAnimationFrame(tick);
+            };
+            st.raf = requestAnimationFrame(tick);
+        }
+    };
+
+    /* --- PROGRESSIVE BLUR ---  an overlay: put it inside a position:relative box, over content that should fade out
+       data-position="bottom" (default) | "top" | "both"   data-height="30%"   data-levels="0.5,1,2,4,8,16,32,64" (blur px, light to heavy)
+       Stacked blur layers with soft masks give a smooth ramp instead of a hard edge. Needs backdrop-filter (web, on-screen decks;
+       not carried into PDF or PowerPoint). */
+    R.progressiveblur = {
+        cls: 'progressiveblur',
+        mount(el) {
+            const pos = el.dataset.position || 'bottom', ht = el.dataset.height || '30%';
+            const levels = (el.dataset.levels || '0.5,1,2,4,8,16,32,64').split(',').map(Number), n = levels.length, step = 100 / n;
+            el.innerHTML = ''; el.classList.add('pb-' + pos);
+            const group = (dir, host) => levels.forEach((bl, i) => {
+                const a = i * step, m = (i + 1) * step, e = (i + 2) * step, z = (i + 3) * step;
+                const grad = i === 0 ? `linear-gradient(${dir}, rgba(0,0,0,0) 0%, #000 ${step}%, #000 ${2 * step}%, rgba(0,0,0,0) ${3 * step}%)`
+                    : i === n - 1 ? `linear-gradient(${dir}, rgba(0,0,0,0) ${100 - step}%, #000 100%)`
+                    : `linear-gradient(${dir}, rgba(0,0,0,0) ${a}%, #000 ${m}%, #000 ${e}%, rgba(0,0,0,0) ${z}%)`;
+                const d = h('div', { class: 'pb-l', style: `z-index:${i + 1};backdrop-filter:blur(${bl}px);-webkit-backdrop-filter:blur(${bl}px);-webkit-mask-image:${grad};mask-image:${grad}` });
+                host.appendChild(d);
+            });
+            if (pos === 'both') {
+                const t = h('div', { class: 'pb-g', style: `top:0;height:${ht}` }), b = h('div', { class: 'pb-g', style: `bottom:0;height:${ht}` });
+                group('to top', t); group('to bottom', b); el.append(t, b);
+            } else { el.style.setProperty('--pb-h', ht); group(pos === 'top' ? 'to top' : 'to bottom', el); }
+        }
+    };
+
+    /* --- RIPPLE BUTTON ---  data-text="Send"   data-color="…" (ripple colour, default on-accent)   data-duration="600" (ms)
+       Click anywhere on the button and a ripple spreads from that point. */
+    R.ripplebutton = {
+        inline: true,
+        mount(el) {
+            const label = el.dataset.text || el.textContent.trim() || 'Button';
+            el.dataset.text = label;
+            el.innerHTML = `<button type="button" class="rb"><span class="rb-t">${label}</span><span class="rb-layer"></span></button>`;
+            const b = el.querySelector('.rb'), layer = el.querySelector('.rb-layer');
+            const spawn = (cx, cy) => {
+                const r = b.getBoundingClientRect(), k = scaleOf(b), size = Math.max(b.offsetWidth, b.offsetHeight);
+                const s = h('span', { class: 'rb-r', style: `width:${size}px;height:${size}px;left:${(cx - r.left) / k - size / 2}px;top:${(cy - r.top) / k - size / 2}px;background:${el.dataset.color || 'var(--on-accent)'};animation-duration:${el.dataset.duration || 600}ms` });
+                layer.appendChild(s); s.addEventListener('animationend', () => s.remove());
+            };
+            b.addEventListener('click', (e) => spawn(e.clientX || b.getBoundingClientRect().left + b.offsetWidth / 2, e.clientY || b.getBoundingClientRect().top + b.offsetHeight / 2));
+            el._rb = { b, spawn };
+        },
+        play(el, later) {
+            const { b, spawn } = el._rb, demo = () => { const r = b.getBoundingClientRect(); spawn(r.left + r.width * 0.3, r.top + r.height * 0.5); };
+            later(demo, 800);
+        }
+    };
+
+    /* --- VIDEO TEXT ---  data-text="OCEAN"   data-src="clip.mp4" (muted looping video; no src = a built-in animated field in the theme colours)
+       data-size (px) / data-weight (default 900)   The words are a window onto the moving picture. Always moving = ambient.
+       Use a video you have the right to use; for PowerPoint, record the slide instead (this is HTML only). */
+    R.videotext = {
+        mount(el) {
+            const text = el.dataset.text || el.textContent.trim() || 'OCEAN';
+            el.dataset.text = text;
+            const media = h('div', { class: 'vt-media', 'aria-hidden': 'true' });
+            if (el.dataset.src) {
+                const v = h('video', { playsinline: '', preload: 'auto' }); v.muted = true; v.loop = true; v.playsInline = true; v.src = el.dataset.src;
+                if (el.dataset.poster) v.poster = el.dataset.poster;
+                media.appendChild(v); el._vt = { video: v };
+            } else { const cv = h('canvas'); media.appendChild(cv); el._vt = { cv, raf: 0 }; }
+            el.innerHTML = ''; el.appendChild(media);
+            el.appendChild(h('span', { style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)' }, text));
+            R.videotext.mask(el);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R.videotext.mask(el));
+            if (window.ResizeObserver && !el._vtRO) { el._vtRO = new ResizeObserver(() => el._vt && R.videotext.mask(el)); el._vtRO.observe(el); }
+        },
+        mask(el) {            // the words, drawn with the page's real fonts, become the mask
+            const w = el.clientWidth, hh = el.clientHeight; if (!w || !hh) return;
+            const cs = getComputedStyle(el), fam = cs.getPropertyValue('--font-display').trim() || cs.fontFamily, wt = el.dataset.weight || cs.getPropertyValue('--display-weight').trim() || 900;
+            const k = scaleOf(el) * (window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+            const x = c.getContext('2d'); x.scale(k, k);
+            let size = +el.dataset.size || hh * 0.8; x.font = `${wt} ${size}px ${fam}`;
+            const tw = x.measureText(el.dataset.text).width; if (tw > w * 0.94) { size *= (w * 0.94) / tw; x.font = `${wt} ${size}px ${fam}`; }
+            x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(el.dataset.text, w / 2, hh / 2 + size * 0.04);
+            const m = el.querySelector('.vt-media'), url = `url(${c.toDataURL()})`;
+            m.style.webkitMaskImage = m.style.maskImage = url; m.style.webkitMaskSize = m.style.maskSize = '100% 100%'; m.style.webkitMaskRepeat = m.style.maskRepeat = 'no-repeat';
+            const cv = el._vt.cv; if (cv) { cv.width = Math.round(w / 2); cv.height = Math.round(hh / 2); R.videotext.paint(el, 0); }
+        },
+        paint(el, t) {        // built-in field: layered waves in the theme colours
+            const cv = el._vt.cv, x = cv.getContext('2d'), W = cv.width, H = cv.height, cs = getComputedStyle(el);
+            const col = (v) => cs.getPropertyValue(v).trim() || '#888';
+            x.fillStyle = col('--ink'); x.fillRect(0, 0, W, H);
+            [[col('--accent'), 0.55, 0.9, 1], [col('--muted'), 0.4, 1.4, -1.3], [col('--accent'), 0.3, 2.1, 0.8]].forEach(([c, amp, kx, sp], i) => {
+                x.globalAlpha = i === 1 ? 0.7 : 0.85; x.fillStyle = c; x.beginPath(); x.moveTo(0, H);
+                for (let px = 0; px <= W; px += 6) x.lineTo(px, H * (0.34 + i * 0.17) + Math.sin(px / W * Math.PI * 2 * kx * 1.4 + t * sp) * H * 0.12 * amp * 2);
+                x.lineTo(W, H); x.closePath(); x.fill();
+            });
+            x.globalAlpha = 1;
+        },
+        play(el) {
+            const st = el._vt;
+            if (st.video) { st.video.play().catch(() => {}); return; }
+            cancelAnimationFrame(st.raf); const tok = (st.tok = (st.tok || 0) + 1), t0 = performance.now();
+            const tick = (now) => { if (!el.isConnected || st.tok !== tok || !el.classList.contains('is-playing')) return; R.videotext.paint(el, (now - t0) / 1000); st.raf = requestAnimationFrame(tick); };
+            st.raf = requestAnimationFrame(tick);
+        },
+        final(el) { if (el._vt.cv) R.videotext.paint(el, 0); }
+    };
+
     window.FSC = { play, update, mount, mountAll, wire, registry: R, iconSVG };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => wire());
     else wire();

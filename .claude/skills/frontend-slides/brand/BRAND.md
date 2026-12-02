@@ -18,7 +18,7 @@ The brand is one shared rulebook plus **three themes**. The themes are deliberat
 ### Motion: subtle
 - Default entrance: fade + 24–36px rise, `cubic-bezier(0.16, 1, 0.3, 1)`, 0.8–0.9s, staggered by ~0.12–0.15s.
 - At most **one signature effect per deck** (e.g. the chain blocks linking, a node diagram drawing in). No count-ups on every slide, no bouncing.
-- **Continuous motion** is limited to: the Terminal status dot, and two user-approved ambient components, `chainloop` and `glyphmatrix`. Use one of them on a title/section slide (or as a faint background band or field), at most one ambient component per slide; both pause automatically when their slide is not visible. `glyphmatrix` stays faint and sits behind text, never under body copy.
+- **Continuous motion** is limited to: the Terminal status dot, and four user-approved ambient components: `chainloop`, `glyphmatrix`, `morphtext` with `data-loop`, and `videotext`. Use one of them on a title/section slide (or as a faint background band or field), at most one ambient component per slide; both pause automatically when their slide is not visible. `glyphmatrix` stays faint and sits behind text, never under body copy.
 - Always keep `prefers-reduced-motion` support.
 
 ### Slide chrome

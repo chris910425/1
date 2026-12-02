@@ -248,6 +248,49 @@
             <div class="hd"><p class="use">A colour band sweeps across the words, which then settle on the normal text colour. Give data-words to rotate phrases (stops on the last). Works inline in any title.</p><button class="replay">Replay</button></div>
         </article>
 
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Interactive hover button</h2><code>data-fsc="hoverbutton"</code></div>
+            <div class="frame" style="--w:800;--h:300"><div class="inner"><div style="width:100%;height:100%;display:grid;place-items:center"><div data-fsc="hoverbutton" data-text="Contact us"></div></div></div></div>
+            <div class="hd"><p class="use">Hover (or tab to) the button: the dot grows to fill it and the label swaps for one with an arrow. Plays once by itself in a deck. Add data-href to make it a link.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Ripple button</h2><code>data-fsc="ripplebutton"</code></div>
+            <div class="frame" style="--w:800;--h:300"><div class="inner"><div style="width:100%;height:100%;display:grid;place-items:center"><div data-fsc="ripplebutton" data-text="Send message"></div></div></div></div>
+            <div class="hd"><p class="use">Click it: a ripple spreads from the exact point you pressed. For forms and calls to action on web pages.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Magic card</h2><code>data-fsc="magiccard"</code></div>
+            <div class="frame" style="--w:1000;--h:440"><div class="inner" style="display:flex;gap:32px;align-items:center;justify-content:center">
+                <div data-fsc="magiccard" style="width:420px;height:280px"><div style="padding:36px"><b style="font-size:34px">Spotlight</b><p style="margin-top:14px;color:var(--muted);font-size:24px;line-height:1.4">The border lights up where the pointer is.</p></div></div>
+                <div data-fsc="magiccard" data-mode="orb" style="width:420px;height:280px"><div style="padding:36px"><b style="font-size:34px">Orb</b><p style="margin-top:14px;color:var(--muted);font-size:24px;line-height:1.4">A soft ball of colour follows the pointer.</p></div></div>
+            </div></div>
+            <div class="hd"><p class="use">Cards with content you write inside them. Move the mouse over a card; in a deck the light sweeps across once by itself.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Morphing text</h2><code>data-fsc="morphtext"</code></div>
+            <div class="frame" style="--w:1000;--h:440"><div class="inner"><div data-fsc="morphtext" data-texts="Trustless|Borderless|Programmable" data-size="130" style="width:1000px;height:440px"></div></div></div>
+            <div class="hd"><p class="use">One word melts into the next. Stops on the last word; add data-loop to keep morphing (always moving = the slide's one ambient component).</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Progressive blur</h2><code>data-fsc="progressiveblur"</code></div>
+            <div class="frame" style="--w:800;--h:520"><div class="inner"><div style="position:relative;overflow:hidden;width:100%;height:100%;padding:36px 44px;font-size:30px;line-height:1.6">
+                <b style="font-size:38px">What a validator does</b>
+                <p style="margin-top:14px">Collects pending transactions and checks each signature.</p><p>Orders them into a block and proposes it to the network.</p><p>Votes on blocks proposed by other validators.</p><p>Earns a fee for honest work and loses stake for dishonest work.</p><p>Stays online, because missing votes also costs money.</p><p>Can be removed if it signs two conflicting blocks.</p>
+                <div data-fsc="progressiveblur" data-height="45%"></div>
+            </div></div></div>
+            <div class="hd"><p class="use">An overlay at the edge of long content that fades it out with a smooth blur instead of a hard cut. Put it inside a position:relative box. HTML only.</p><button class="replay">Replay</button></div>
+        </article>
+
+        <article class="card" style="--span:6">
+            <div class="hd"><h2>Video text</h2><code>data-fsc="videotext"</code></div>
+            <div class="frame" style="--w:1000;--h:520"><div class="inner"><div data-fsc="videotext" data-text="OCEAN" style="width:1000px;height:520px"></div></div></div>
+            <div class="hd"><p class="use">Big words as a window onto moving pictures. Give data-src for your own muted looping video; with none (as here) it shows a built-in field in the theme colours. Always moving = ambient.</p><button class="replay">Replay</button></div>
+        </article>
+
         <article class="card" style="--span:7">
             <div class="hd"><h2>Island map · my places</h2><code>data-fsc="sgmap"</code></div>
             <div class="frame" style="--w:1200;--h:700"><div class="inner"><div data-fsc="sgmap"><script type="application/json">{"title":"My Singapore"}</script></div></div></div>
