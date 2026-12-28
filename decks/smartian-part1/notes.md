@@ -12,11 +12,20 @@
 ## Decisions
 - Slide order fixed by the user. Q&A stays as notes, no slide.
 - Fig 1 keeps the paper's line numbers so Gao can reuse it.
-- Draft claims corrected against the PDF (table at the top of the outline); titles of slides 4 and 7 changed.
+- Draft claims corrected against the PDF (table at the top of the outline).
+- 2026-12-28: no contributions list. Slides 3 and 4 stay separate; 10-min timing reworked without merging.
+- Titles: all 11 rewritten as plain facts, no slogans. Awaiting the user's OK.
+- Before slide text is final, do an editing pass with the `humanizer` skill, titles first.
+- From the NTU info-session deck: plain titles, no slogans, no small grey English corner labels.
+
+## Style discussion (nothing chosen yet)
+- Library + chart proposals shown on one private page (https://claude.ai/artifact/AM9CoztUp7LkhAma3wEtFk).
+- Idea to discuss: f, g, h are always the same three cards (2c, 7, 8), so the audience sees order change.
+- Chart rule to discuss: accent fill = "the thing to look at" only; same meaning on every slide.
 
 ## Open questions
-- Contributions list: slide 9 or Gao's opening? (Suggested: Gao.)
-- Use the 10-min cuts, i.e. merge slides 3 and 4?
-- User to confirm the new titles for slides 4 and 7.
+- Which look? Raw Grid black, Raw Grid NTU navy/red, or a brand theme.
+- Do Gao and the third speaker use the same template?
 - Is PropertyGPT's prover based on symbolic execution? Unverified.
 - Team to agree on test case / seed / sequence wording (paper uses them interchangeably).
+- This repo is public on GitHub, so this folder is readable by anyone.

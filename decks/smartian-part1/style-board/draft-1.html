@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMARTIAN 風格與圖表討論</title>
+<meta name="claude:search" content="Style discussion board for the SMARTIAN class presentation. Shows the saved slide looks and components as pictures, then eight proposed diagrams that can be switched between six looks to compare them.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;900&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hanken+Grotesk:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;700;900&family=Unbounded:wght@800&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#0a0a0a;font:16px/1.65 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding:0 20px}
+header{background:#f2d4cf;border-bottom:3px solid;padding:44px 0 36px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;font-weight:900;margin:0 0 12px}h2{font-size:30px;font-weight:900;line-height:1.2;margin:56px 0 8px}h3{font-size:20px;margin:0;font-weight:900}
+p{margin:0 0 12px;max-width:44em}a{color:inherit;font-weight:700}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid;margin-top:20px}
+.looks>div{padding:18px;border-bottom:3px solid}.looks>div:nth-child(odd){border-right:3px solid}.looks>div:nth-last-child(-n+2){border-bottom:0}
+img{width:100%;display:block;border:1px solid #ccc;margin-bottom:12px}.looks p{margin:4px 0 0;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-block:3px solid;margin:20px 0 0;padding:10px 0}
+.bar .w{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:3px solid #0a0a0a;background:#fff;color:#0a0a0a;cursor:pointer}button[aria-pressed=true]{background:#0a0a0a;color:#fff}button:focus-visible{outline:3px solid #2445ff;outline-offset:2px}
+.d{padding:30px 0;border-bottom:3px solid}.d p{margin:6px 0 14px}
+.fig{overflow-x:auto;border:1px solid #ccc;background:var(--p)}
+svg{display:block;width:100%;min-width:660px;height:auto}
+li{margin:6px 0}footer{padding:20px 0 60px}
+.t{font-family:var(--fd);font-weight:var(--fw)}.b{font-family:var(--fb)}.m{font-family:var(--fm)}
+@media(max-width:700px){.looks{grid-template-columns:minmax(0,1fr)}.looks>div,.looks>div:nth-last-child(2){border-right:0!important;border-bottom:3px solid}.looks>div:last-child{border-bottom:0}.bar{position:static}}
+#figs{--p:#fff;--i:#0a0a0a;--mu:#6b6b6b;--a:#f2d4cf;--on:#0a0a0a;--s:#e5edd6;--g:#d6d6d2;--sh:1;--r:0;--l:3;--fw:900;--fd:"Segoe UI Black","Archivo","Noto Sans TC";--fb:"Segoe UI","Archivo","Noto Sans TC";--fm:Consolas,"JetBrains Mono",monospace}
+#figs[data-k=ntu]{--i:#0a1138;--mu:#5a6690;--a:#f7d3db;--on:#0a1138;--s:#cbe0ec;--g:#c7cee4}
+#figs[data-k=ledger]{--p:#f3f2ee;--i:#121316;--mu:#6b6d73;--a:#2445ff;--on:#fff;--s:#dddcd5;--g:#cfcec8;--sh:0;--l:2;--fd:Archivo;--fb:Archivo;--fm:"JetBrains Mono"}
+#figs[data-k=editorial]{--p:#f2ece0;--i:#13302a;--mu:#5d6b63;--a:#d9931c;--on:#13302a;--s:#e0d5bf;--g:#cbc7b8;--sh:0;--l:2;--r:3;--fw:600;--fd:Fraunces;--fb:"Instrument Sans";--fm:"IBM Plex Mono"}
+#figs[data-k=terminal]{--p:#e9ebe4;--i:#0e0f0c;--mu:#5e6158;--a:#b6e400;--on:#0e0f0c;--s:#d0d4c6;--g:#c3c7b9;--sh:0;--l:2;--fw:800;--fd:Unbounded;--fb:"IBM Plex Mono";--fm:"IBM Plex Mono"}
+#figs[data-k=index]{--p:#fbfaf8;--i:#1c1c1e;--mu:#77736e;--a:#ff4b2b;--on:#1c1c1e;--s:#ebe7e1;--g:#d6d2cb;--sh:0;--l:1.5;--r:6;--fw:600;--fd:"Hanken Grotesk";--fb:"Hanken Grotesk";--fm:"Hanken Grotesk"}
+</style></head><body>
+<header><div class="w"><h1>SMARTIAN 風格與圖表討論</h1><p>上半是目前存好的素材，下半是為這份簡報畫的八張圖。圖可以切換六種外觀，方便比較同一張圖放進不同主題的樣子。</p></div></header>
+<main class="w"><h2>存好的外觀</h2><p>Raw Grid 是目前唯一有完整 PowerPoint 元件的一套。另外四種主題原本是給網頁簡報用的，選它們的話要先把元件重畫成 PPT 版。</p>
+<div class="looks">
+<div><img src="raw.jpg" alt="Raw Grid 範例投影片六張"><h3>Raw Grid 原版</h3><p>黑色粗線當版面，粉紅和淺綠兩個底色。適合流程圖、表格和程式碼。</p></div>
+<div><img src="ntu.jpg" alt="NTU 說明會簡報四張"><h3>Raw Grid NTU 版</h3><p>你說明會用過的深藍加 NTU 紅。線條和骨架相同，看起來比較正式。</p></div>
+<div><img src="ledger.jpg" alt="Ledger 主題封面"><h3>Ledger</h3><p>米白底、方格紙、一個電光藍。偏技術報告。</p></div>
+<div><img src="editorial.jpg" alt="Editorial 主題封面"><h3>Editorial</h3><p>襯線字、墨綠和琥珀色。偏人文，程式碼放進去比較不搭。</p></div>
+<div><img src="terminal.jpg" alt="Terminal 主題封面"><h3>Terminal</h3><p>寬體大寫加螢光綠。很搶眼，長標題容易放不下。</p></div>
+<div><img src="index.jpg" alt="Index 主題封面"><h3>Index</h3><p>瑞士風大字、大留白。適合數字少、字少的頁面。</p></div>
+</div>
+<p style="margin-top:16px">Slate 和 Heritage 以照片與古典裝飾為主，和這個題目距離較遠，這裡沒有放。</p>
+<h2>Raw Grid 現成元件</h2><img src="kit.jpg" alt="區塊鏈、步驟、文字效果與圖示元件" style="margin-top:14px"><p>這份會用到的有：方塊鏈（改畫成交易卡片）、步驟欄、長條、終端機視窗、手繪圈線，以及合約、盾牌、鑰匙等圖示。</p></main>
+<section id="figs" data-k="raw"><div class="w"><h2>八張圖的提案</h2><p>這份內容幾乎都是流程、順序和比較，真正有數字可畫的只有第 4 和第 9 張。所以圖以示意圖為主，沒有圓餅圖或折線圖。</p></div>
+<div class="bar"><div class="w" id="sw"></div></div><div class="w" id="out"></div></section>
+<main class="w"><h2>圖表怎麼融入主題</h2><ul>
+<li>強調色只給「現在要看的那一個」，整份意思一致。其他一律用線條、灰色或第二底色。</li>
+<li>f、g、h 永遠是同樣三張卡片，從 2c 到第 8 張都不換長相，觀眾就只會注意到順序變了。</li>
+<li>線的粗細、卡片邊角和陰影都跟版面同一套，圖不另外加框。</li>
+<li>標籤直接寫在圖上，不用圖例。勾和叉用形狀區分，不只靠紅綠色。</li>
+<li>全部用 PowerPoint 可編輯的形狀和表格，不貼圖片。</li></ul></main><footer class="w"></footer>
+<script>{
+const v=n=>`var(--${n})`;
+const R=(x,y,w,h,f='p',o={})=>(o.sh?`<rect x="${x+6}" y="${y+6}" width="${w}" height="${h}" style="fill:var(--i);opacity:var(--sh)"/>`:'')+`<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${v(f)};stroke:${v(o.st||'i')};stroke-width:var(--l);rx:calc(var(--r)*1px)" ${o.dash?'stroke-dasharray="7 6"':''}/>`;
+const T=(x,y,s,z=18,o={})=>`<text x="${x}" y="${y}" class="${o.c||'b'}" font-size="${z}" text-anchor="${o.a||'start'}" style="fill:${v(o.f||'i')};${o.w?'font-weight:'+o.w:''}">${s}</text>`;
+const A=(pts,o={})=>{const n=pts.length,[x,y]=pts[n-1],[a,b]=pts[n-2],t=Math.atan2(y-b,x-a),k=13,q=d=>[x-k*Math.cos(t+d),y-k*Math.sin(t+d)].map(e=>e.toFixed(1)).join();
+const e=[x-9*Math.cos(t),y-9*Math.sin(t)];return `<polyline points="${[...pts.slice(0,-1),e].map(p=>p.join()).join(' ')}" style="fill:none;stroke:${v(o.st||'i')};stroke-width:var(--l)" ${o.dash?'stroke-dasharray="7 6"':''}/><polygon points="${x},${y} ${q(.45)} ${q(-.45)}" style="fill:${v(o.st||'i')}"/>`};
+const box=(x,y,w,h,s,f='p',o={})=>R(x,y,w,h,f,{sh:1,...o})+T(x+w/2,y+h/2+(o.sub?-2:7),s,o.z||20,{a:'middle',c:'t',f:f=='a'?'on':'i'})+(o.sub?T(x+w/2,y+h/2+21,o.sub,15,{a:'middle',f:f=='a'?'on':'mu'}):'');
+const card=(x,y,fn,sub,f='p',w=170,h=92)=>R(x,y,w,h,f,{sh:1})+T(x+w/2,y+42,fn,26,{a:'middle',c:'t',f:f=='a'?'on':'i'})+T(x+w/2,y+70,sub,15,{a:'middle',f:f=='a'?'on':'mu'});
+const svg=(h,s,l)=>`<svg viewBox="0 0 960 ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const mk=(x,y,ok)=>ok===1?`<path d="M${x-9} ${y}l6 7 12-15" style="fill:none;stroke:var(--i);stroke-width:3.5"/>`:ok===0?`<path d="M${x-7} ${y-7}l14 14m0-14l-14 14" style="fill:none;stroke:var(--mu);stroke-width:2.5"/>`:T(x,y+5,'partial',14,{a:'middle',f:'mu'});
+const F=[];
+F.push(['第 1 張　時間線','兩個點就夠：部署之前可以改，之後不行。',svg(210,(()=>{let s=R(40,70,380,60,'s')+R(420,70,500,60,'p');return s+T(230,107,'code can be changed',19,{a:'middle'})+T(670,107,'code cannot be changed',19,{a:'middle'})+`<rect x="414" y="42" width="12" height="116" style="fill:var(--i)"/>`+T(420,30,'Deploy',22,{a:'middle',c:'t'})+A([[790,178],[790,136]])+T(790,200,'Attack',20,{a:'middle',c:'t'})})(),'部署前後時間線')]);
+F.push(['第 2a 張　循環圖','兩個檢查分開畫，強調色放在「回到 seed pool」這一步，因為它是整個方法的重點。',svg(380,box(30,60,170,80,'Seed pool')+A([[206,100],[256,100]])+box(260,60,170,80,'Mutate')+A([[436,100],[486,100]])+box(490,60,170,80,'Execute')+A([[666,85],[736,85]])+box(740,20,190,80,'Is it a bug?','p',{sub:'bug oracle'})+A([[835,106],[835,146]])+box(740,150,190,54,'Report it','s',{z:18})+A([[575,146],[575,236]])+box(465,240,220,80,'New coverage?','p',{sub:'new branch reached'})+A([[461,280],[115,280],[115,150]],{})+R(190,256,180,48,'a')+T(280,287,'Yes: keep it',18,{a:'middle',f:'on',w:700})+A([[691,280],[776,280]])+T(790,286,'No: discard',18,{f:'mu'}),'fuzzing 循環圖')]);
+F.push(['第 2b 張　分支樹＋表格','左邊是程式的岔路，右邊四輪逐列出現。看得到每一輪多走到哪裡。',svg(330,box(100,20,190,56,'x > 100 ?')+A([[150,82],[150,120],[90,120],[90,146]])+A([[240,82],[240,120],[290,120],[290,146]])+T(66,116,'no',16,{f:'mu'})+T(300,116,'yes',16,{f:'mu'})+box(30,150,120,50,'stop','s',{z:18})+box(200,150,180,50,'x even ?','p',{z:18})+A([[235,206],[235,266]])+A([[345,206],[345,266]])+T(205,240,'no',16,{f:'mu'})+T(357,240,'yes',16,{f:'mu'})+box(180,270,110,46,'stop','s',{z:18})+box(305,270,90,46,'bug','a',{z:18})+[['0','check(0)','keep'],['1','check(5)','discard'],['2','check(151)','keep'],['3','check(152)','keep + report']].map((r,i)=>{const y=24+i*74;return R(470,y,460,74,i==3?'a':'p')+T(496,y+46,r[0],24,{c:'t',f:i==3?'on':'mu'})+T(545,y+45,r[1],20,{c:'m',f:i==3?'on':'i'})+T(910,y+45,r[2],18,{a:'end',w:700,f:i==1?'mu':i==3?'on':'i'})}).join(''),'分支樹與四輪表格')]);
+F.push(['第 2c 張　三張交易卡片','每張卡三欄：誰送、呼叫什麼、帶多少 ether。右邊標出哪一欄會變。這三張卡之後會一直用。',svg(300,[['f(33)','deployer'],['g(72)','user'],['h()','user']].map((c,i)=>{const x=30+i*225;return R(x,40,180,170,'p',{sh:1})+R(x,40,180,60,'s')+T(x+90,79,c[0],26,{a:'middle',c:'t'})+T(x+16,136,'from',15,{f:'mu'})+T(x+164,136,c[1],17,{a:'end',w:700})+R(x,155,180,55)+T(x+16,189,'ether',15,{f:'mu'})+T(x+164,189,'0',17,{a:'end',w:700})+(i<2?A([[x+187,125],[x+221,125]]):'')}).join('')+T(730,78,'1  arguments',19,{w:700})+T(730,138,'2  sender',19,{w:700})+A([[120,250],[570,250]])+A([[570,250],[120,250]])+T(730,256,'3  order',19,{w:700})+T(345,284,'swap, insert, remove',16,{a:'middle',f:'mu'}),'三張交易卡片')]);
+const rows=[['Manticore','symbolic executor',1,1,1,9],['Mythril','symbolic executor',2,1,0,11],['Echidna','fuzzer',1,1,1,1],['ILF','fuzzer',1,1,0,7],['sFuzz','fuzzer',0,1,0,6],['SMARTIAN','fuzzer',1,1,1,13]];
+F.push(['第 4 張　勾叉表＋格子長條','三項需求用勾叉，bug 種類用 13 格塗滿幾格來表示，不用心算就看得出差距。Bytecode 欄我建議改用口頭補充，因為它不是三項需求之一。',svg(400,T(370,34,'Replayable',15,{a:'middle',w:700})+T(470,34,'Public tool',15,{a:'middle',w:700})+T(575,34,'Benchmark',15,{a:'middle',w:700})+T(650,34,'Bug classes (of 13)',15,{w:700})+rows.map((r,i)=>{const y=50+i*56,k=i==5;return R(20,y,920,56,k?'a':'p')+T(38,y+35,r[0],20,{c:'t',f:k?'on':'i'})+T(178,y+35,r[1],15,{f:k?'on':'mu'})+(k?[370,470,575].map(x=>`<path d="M${x-9} ${y+28}l6 7 12-15" style="fill:none;stroke:var(--on);stroke-width:3.5"/>`).join(''):mk(370,y+28,r[2])+mk(470,y+28,r[3])+mk(575,y+28,r[4]))+Array.from({length:13},(_,j)=>`<rect x="${650+j*17}" y="${y+18}" width="13" height="20" style="fill:${j<r[5]?v(k?'on':'i'):'none'};stroke:${v(j<r[5]?(k?'on':'i'):'g')};stroke-width:1.5"/>`).join('')+T(925,y+35,r[5],18,{a:'end',w:700,f:k?'on':'i'})}).join(''),'六個工具比較表')]);
+F.push(['第 6 張　兩條路線','同樣兩個動作，上下兩排只換順序，結果放在最右邊對比。',svg(290,[['A','+2','12','−12','0'],['B','−12','fails, still 10','+2','12']].map((r,i)=>{const y=30+i*135;return T(24,y+54,r[0],34,{c:'t'})+R(70,y,130,90,'s')+T(135,y+54,'10',30,{a:'middle',c:'t'})+A([[204,y+45],[256,y+45]])+card(260,y,r[1],r[2]=='12'?'balance 12':r[2],'p',190,90)+A([[460,y+45],[512,y+45]])+card(516,y,r[3],'balance '+r[4],'p',190,90)+A([[716,y+45],[768,y+45]])+R(772,y,160,90,'a')+T(852,y+56,r[4],38,{a:'middle',c:'t',f:'on'})}).join(''),'兩種順序兩種結果')]);
+F.push(['第 8 張　兩排卡片對照','全份最重要的一張。上排 g 寫入的值有箭頭連到 h，下排沒有；右邊兩格分數一樣。',svg(400,T(24,90,'S_A',30,{c:'t'})+T(24,300,'S_B',30,{c:'t'})+card(110,40,'f(33)','writes stateA')+card(330,40,'g(0)','writes stateB','a')+card(550,40,'h()','reads stateB','a')+A([[415,138],[415,176],[635,176],[635,146]])+T(525,200,'h reads what g wrote',17,{a:'middle',w:700})+card(110,250,'f(33)','writes stateA')+card(330,250,'h()','reads stateB')+card(550,250,'g(0)','writes stateB')+T(525,380,'h reads stateB before g has written it',17,{a:'middle',f:'mu'})+[40,250].map((y,i)=>R(770,y,165,92,'s')+T(852,y+38,'coverage',16,{a:'middle',f:'mu'})+T(852,y+70,'f true, g true, h false',14,{a:'middle',w:700})).join('')+T(852,205,'=',44,{a:'middle',c:'t'}),'S_A 與 S_B 對照')]);
+F.push(['第 9 張　時間長條','前三條跑滿一小時還是沒找到，SMARTIAN 只有左邊一小條。那一小條為了看得見，畫得比實際寬。',svg(310,['Echidna','ILF','sFuzz','SMARTIAN'].map((n,i)=>{const y=20+i*62,k=i==3;return T(20,y+31,n,20,{c:'t'})+(k?R(170,y,7,44,'a')+T(192,y+30,'found within a few seconds',19,{w:700}):R(170,y,600,44,'s')+T(790,y+30,'not found',19,{f:'mu'}))}).join('')+T(170,290,'0',15,{f:'mu'})+T(770,290,'60 min',15,{a:'end',f:'mu'}),'四個 fuzzer 的時間長條')]);
+const K=[['raw','Raw Grid 原版'],['ntu','Raw Grid NTU 版'],['ledger','Ledger'],['editorial','Editorial'],['terminal','Terminal'],['index','Index']],figs=document.getElementById('figs'),sw=document.getElementById('sw');
+document.getElementById('out').innerHTML=F.map(f=>`<div class="d"><h3>${f[0]}</h3><p>${f[1]}</p><div class="fig" tabindex="0">${f[2]}</div></div>`).join('')+'<div class="d"><h3>第 3、5、7 張不畫圖</h3><p>第 3 張是三項條列，第 5 張是 bug 名稱表，第 7 張直接放 Fig 1 程式碼並標出第 12、15、16、20 行。硬加圖反而會分散注意力。</p></div>';
+sw.innerHTML=K.map(k=>`<button data-k="${k[0]}" aria-pressed="${k[0]=='raw'}">${k[1]}</button>`).join('');
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;figs.dataset.k=b.dataset.k;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+}</script></body></html>

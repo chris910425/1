@@ -16,7 +16,7 @@ Page references and table values were checked against the PDF. The Table II rows
 
 | # | Slide | Draft said | Paper says | Fix |
 |---|---|---|---|---|
-| 1 | 4 | Title: "Every existing tool misses at least one" | Table II (p.3) gives Manticore ✓ on replayable, public tool and public benchmark, with 9 bug classes. The paper's limited claim is about fuzzers only (p.1). | New title: "No existing fuzzer meets all three needs" |
+| 1 | 4 | Title: "Every existing tool misses at least one" | Table II (p.3) gives Manticore ✓ on replayable, public tool and public benchmark, with 9 bug classes. The paper's limited claim is about fuzzers only (p.1). | New title, about fuzzers only |
 | 2 | 7 | The bug needs "exactly [f(33), g(72), h()]" | "For example, one can trigger the bug with…" (p.4). Only the order is exact. Any x that leaves remainder 1 works, such as f(1) or f(65). | "for example [f(33), g(72), h()]" |
 | 3 | 7 | Title: "existing fuzzers cannot crack" | Three fuzzers were run for one hour each: "none of the existing fuzzers *that we tested*" (p.4) | New title about order; the result stays on slide 9 |
 | 4 | 8 | S_B "can never reach" the bug | The paper says argument mutation cannot trigger it. Swapping h and g in S_B gives S_A, so "never" is too strong. | "no change to the arguments can" |
@@ -42,15 +42,16 @@ Page references and table values were checked against the PDF. The Table II rows
 | Slide | 1 | 2a | 2b | 2c | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Full version (min) | 1 | 1 | 1* | 1 | 1 | 1.5 | 1 | 1 | 1.5 | 1.5 | 0.5 | **12** |
-| 10-minute version | 0.75 | 1 | 1 | 1 | 1.5 (3 and 4 together) | – | 0.5 | 0.75 | 1.5 | 1.5 | 0.5 | **10** |
+| 10-minute version | 0.75 | 1 | 1 | 0.75 | 0.5 | 1.25 | 0.5 | 0.75 | 1.5 | 1.5 | 0.5 | **10** |
 
 \* The draft gave no time for 2b; 1 minute is an estimate.
 
-**Cut in this order:**
-1. Present slides 3 and 4 as one (saves 1 min).
-2. Slide 5: say only the four highlighted classes (saves 0.5 min).
-3. Slide 6: skip the balance example (saves 0.25 min).
-4. Slide 1: one sentence on The DAO (saves 0.25 min).
+**To reach 10 minutes, with slides 3 and 4 kept separate:**
+1. Slide 5: say only the four highlighted classes (saves 0.5 min).
+2. Slide 3: name the three needs and move on; Oyente only if asked (saves 0.5 min).
+3. Slide 4: talk about the fuzzer rows and Manticore only (saves 0.25 min).
+4. Slide 6: skip the balance example (saves 0.25 min).
+5. Slides 1 and 2c: one sentence less each (saves 0.5 min).
 
 **Do not cut 2b, 7 or 8.** Slide 8 is the core of the argument, and it depends on the other two.
 
@@ -60,7 +61,7 @@ Page references and table values were checked against the PDF. The Table II rows
 
 ## Slide 1
 
-**Title:** Smart contract bugs are expensive, and permanent
+**Title:** The DAO lost 3.6 million ether to one bug
 
 **On-slide content**
 - The DAO, 2016: one reentrancy bug
@@ -78,7 +79,7 @@ Page references and table values were checked against the PDF. The Table II rows
 - So: test before deployment, and automate it
 
 **Q&A backup**
-- "Permanent" has exceptions: The DAO loss was reversed by a hard fork in July 2016, and some contracts use upgradeable proxies [not in paper]. If challenged: the exception needed the whole network to change its rules.
+- "Deployed code cannot be edited" has exceptions: The DAO loss was reversed by a hard fork in July 2016, and some contracts use upgradeable proxies [not in paper]. If challenged: the exception needed the whole network to change its rules.
 
 **Source:** §I, p.1 (The DAO figures)
 
@@ -88,7 +89,7 @@ Page references and table values were checked against the PDF. The Table II rows
 
 ## Slide 2a
 
-**Title:** Fuzzing is a feedback loop
+**Title:** A fuzzer keeps the inputs that reach new code
 
 **On-slide content:** One figure. Caption: "Coverage feedback separates grey-box fuzzing from blind random testing."
 
@@ -132,7 +133,7 @@ Page references and table values were checked against the PDF. The Table II rows
 
 ## Slide 2b [not in paper: own toy example]
 
-**Title:** Keeping what is new leads the fuzzer to the bug
+**Title:** The toy bug turns up on the fourth run
 
 **On-slide content:** One table, with the toy function beside it.
 
@@ -171,7 +172,7 @@ function check(uint x) {
 
 ## Slide 2c
 
-**Title:** For smart contracts, an input is a sequence of transactions
+**Title:** A contract is tested with a list of transactions
 
 **On-slide content**
 - Test case = ordered list of transactions, run on a local EVM emulator
@@ -198,9 +199,9 @@ function check(uint x) {
 
 ---
 
-## Slide 3 *(can be merged with slide 4)*
+## Slide 3
 
-**Title:** A practical testing tool needs three things
+**Title:** The authors ask three things of a testing tool
 
 **On-slide content**
 1. **Replayable test cases:** complete data anyone can rerun
@@ -209,7 +210,7 @@ function check(uint x) {
 
 Counter-example: Oyente gives only terse input information.
 
-**Visual:** Three numbered requirements, text only. If merged, they become the column headings of the slide 4 table.
+**Visual:** Three numbered requirements, text only. Use the same three labels as column headings on slide 4.
 
 **Speaker notes**
 - A replayable test case is evidence: anyone can rerun it and see the bug
@@ -231,7 +232,7 @@ Counter-example: Oyente gives only terse input information.
 
 ## Slide 4
 
-**Title:** No existing fuzzer meets all three needs
+**Title:** None of the seven earlier fuzzers does all three
 
 **On-slide content:** One table, condensed from Table II.
 
@@ -270,7 +271,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 
 ## Slide 5
 
-**Title:** SMARTIAN targets 13 bug classes
+**Title:** SMARTIAN checks for 13 kinds of bug
 
 **On-slide content:** One table.
 
@@ -321,7 +322,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 
 ## Slide 6
 
-**Title:** Contracts remember: storage persists across transactions
+**Title:** A contract's storage carries over between transactions
 
 **On-slide content**
 - Storage stays; memory and stack do not
@@ -355,7 +356,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 
 ## Slide 7
 
-**Title:** This 22-line contract hides its bug behind the order of three transactions
+**Title:** To trigger this bug, call f, then g, then h
 
 **On-slide content:** One figure. Caption: "The bug fires with, for example, [f(33) from the deployer, g(72), h()]."
 
@@ -383,7 +384,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 
 ## Slide 8
 
-**Title:** Coverage cannot tell a critical sequence from a dead end
+**Title:** Coverage gives S_A and S_B the same score
 
 **On-slide content:** One table, with one line above and one below.
 
@@ -422,7 +423,7 @@ Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown a
 
 ## Slide 9
 
-**Title:** The problem: generate and recognise critical sequences
+**Title:** Three fuzzers ran for an hour each and missed it
 
 **On-slide content**
 - Fig 1 bug, one hour each: Echidna ✗, ILF ✗, sFuzz ✗
@@ -435,6 +436,7 @@ Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown a
 
 **Speaker notes**
 - Three public fuzzers, one hour each, on a 22-line contract: none found it
+- Seven earlier fuzzers are listed in Table II; the authors tried three of them here
 - SMARTIAN: a few seconds
 - Two separate problems: making the right sequence, and knowing it is right
 - Handoff: "Gao will show how SMARTIAN does both, with static analysis and data-flow feedback."
@@ -442,11 +444,6 @@ Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown a
 **Q&A backup**
 - Authors' own toy example: it shows the problem exists, not how common it is.
 - Useful follow-up from §III-B4 (p.5, Gao's section): with its analyses switched off, SMARTIAN also failed on Fig 1 after one hour.
-
-**OPEN QUESTION (undecided):** where does the §I contributions list go?
-> **[PLACEHOLDER: contributions, §I, p.2 left column]** (1) static analysis that generates the initial seed pool; (2) data-flow-based feedback; (3) SMARTIAN, the open-source fuzzer; (4) a public benchmark of 500 real-world contracts.
-
-Suggestion: let Gao open with it. Contributions 1 and 2 answer the two halves of the problem statement, and this part is already over time.
 
 **Source:** §III-A, "Preliminary experiments" (p.4, left column); sender point: §II-A (p.2)
 
