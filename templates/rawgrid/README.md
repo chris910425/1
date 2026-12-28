@@ -9,6 +9,7 @@ PowerPoint, with the Slide Studio library elements redrawn in the same language.
 | `rawgrid-sample.pptx` | 14-slide sample deck: cover, statement, chapter, chain, Merkle proof, 3-step network propagation (Morph), process, doughnut, text effects, terminal, icons, closing |
 | `rawgrid-kit.pptx` | Component sheet: every element in full and faint strength, all 49 icons, 5 characters. Copy-paste into any deck |
 | `kit/rawgrid.py` | The kit: functions that print PPT Master-ready SVG for each element |
+| `kit/rawgrid_pptx.py` | **Native, team-editable kit** (python-pptx): one-piece boxes with their own shadow and text, glued arrows, tables, meters, charts, icons, title layout, theme colours. Use this when other people will edit the deck. Example: `decks/smartian-part1/build.py` |
 | `kit/export_icons.js` | Re-exports the library icons into PPT Master (`fsc-line`, `fsc-char`) |
 | `build_sample.py`, `build_kit.py` | How the two decks are made (copy patterns from here) |
 | `fonts/` | Noto Sans TC Black (SIL OFL) |
@@ -33,6 +34,7 @@ change `TITLE` in `kit/rawgrid.py` and the brand spec.
 ink `#0A0A0A` · paper `#FFFFFF` · pink `#F2D4CF` · green `#E5EDD6` · grey cell `#F5F5F5` ·
 dark text `#333333` · muted `#6B6B6B` · faint lines `#D6D6D2` (on pink `#E2B8B0`, on green `#C9D6B4`).
 One pastel marks "the important one" per slide; shadows are solid black 6px (small 4px), never blurred.
+**Every box has the hard shadow** (user, 2026-12-28), coloured and small ones too. Only cells inside a framed card, table or meter go without.
 
 ## Components (`kit/rawgrid.py`)
 

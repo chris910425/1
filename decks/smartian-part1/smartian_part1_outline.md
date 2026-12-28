@@ -1,6 +1,6 @@
 # SMARTIAN, Part 1: research motivation and problem formulation
 
-Content skeleton only. No visual design has been chosen.
+Full content and speaker notes. The slides themselves carry much less text: see `smartian-part1.pptx` (Raw Grid).
 
 - **Paper:** Choi et al., "SMARTIAN: Enhancing Smart Contract Fuzzing with Static and Dynamic Data-Flow Analyses", ASE 2021
 - **Covers:** §I to §III-A, ending at "…SMARTIAN was able to find the bug within just a few seconds." (PDF p.4, left column)
@@ -137,12 +137,12 @@ Page references and table values were checked against the PDF. The Table II rows
 
 **On-slide content:** One table, with the toy function beside it.
 
-| Round | Test case | Branches reached | New coverage? | Decision |
+| Run | Test case | Branches reached | New coverage? | Decision |
 |---|---|---|---|---|
-| 0 | `check(0)` | A-false | yes (first run) | keep → seed |
-| 1 | `check(5)`, mutated from 0 | A-false | no | discard |
-| 2 | `check(151)`, mutated from 0 | A-true, B-false | yes | keep → seed |
-| 3 | `check(152)`, mutated from 151 | A-true, B-true | yes | keep, and the bug oracle fires → report `check(152)` |
+| 1 | `check(0)` | A-false | yes (first run) | keep → seed |
+| 2 | `check(5)`, mutated from 0 | A-false | no | discard |
+| 3 | `check(151)`, mutated from 0 | A-true, B-false | yes | keep → seed |
+| 4 | `check(152)`, mutated from 151 | A-true, B-true | yes | keep, and the bug oracle fires → report `check(152)` |
 
 **Visual:** The table above plus this code:
 
@@ -157,11 +157,10 @@ function check(uint x) {
 ```
 
 **Speaker notes**
-- The code: a number x comes in. Is it over 100? If yes, is it even? If yes, bug
-- `x % 2 == 0` means "x divided by 2 leaves nothing over", so x is even
-- Round 1: 5 takes the same path as 0, nothing learned, thrown away
-- Round 2: 151 gets through the first door, so it is kept
-- Round 3: one small step from 151 to 152 opens the second door
+- The function: a number comes in. Over 100? If yes, is it even? If yes, bug
+- Run 2: 5 takes the same path as 0, nothing learned, thrown away
+- Run 3: 151 gets through the first door, so it is kept
+- Run 4: one small step from 151 to 152 opens the second door
 - Remember this rule. Slide 8 shows where it fails for contracts
 
 **Source:** [not in paper]
@@ -236,14 +235,14 @@ Counter-example: Oyente gives only terse input information.
 
 **On-slide content:** One table, condensed from Table II.
 
-| Tool | Kind | Replayable | Public tool | Public benchmark | Bytecode | Bug classes (of 13) |
-|---|---|---|---|---|---|---|
-| Manticore | Symbolic executor | ✓ | ✓ | ✓ | ✓ | 9 |
-| Mythril | Symbolic executor | partial | ✓ | ✗ | ✓ | 11 |
-| Echidna | Fuzzer | ✓ | ✓ | ✓ | ✗ | 1 |
-| ILF | Fuzzer | ✓ | ✓ | ✗ | ✓ | 7 |
-| sFuzz | Fuzzer | ✗ | ✓ | ✗ | ✓ | 6 |
-| **SMARTIAN** | Fuzzer | ✓ | ✓ | ✓ | ✓ | 13 |
+| Tool | Kind | Replayable | Public tool | Public benchmark | Bug classes (of 13) |
+|---|---|---|---|---|---|
+| Manticore | Symbolic executor | ✓ | ✓ | ✓ | 9 |
+| Mythril | Symbolic executor | partial | ✓ | ✗ | 11 |
+| Echidna | Fuzzer | ✓ | ✓ | ✓ | 1 |
+| ILF | Fuzzer | ✓ | ✓ | ✗ | 7 |
+| sFuzz | Fuzzer | ✗ | ✓ | ✗ | 6 |
+| **SMARTIAN** | Fuzzer | ✓ | ✓ | ✓ | 13 |
 
 Caption: "Selected from the 23 tools in Table II; ticks are the authors' own assessment."
 
@@ -254,12 +253,12 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 - The claim is about fuzzers: "none of the current smart contract fuzzers satisfies them all"
 - Manticore passes all three columns, but it is a symbolic executor
 - Echidna: assertion failures only, plus custom properties the user writes. ILF: no integer bugs
-- Bytecode: can test a contract whose source code is not published. Useful, but not one of the three needs
 - A ✓ in the bug columns means "has an oracle for this class", not "detects it equally well"
 
 **Q&A backup**
 - Mythril "partial": prints only bug-triggering cases, not ones that increase coverage (note b).
 - sFuzz: an older version did produce replayable cases (note d).
+- Bytecode column (left out of the slide): all of these work on bytecode except Echidna, so they can test contracts with unpublished source.
 - SMARTIAN's full row is partly built in: the 13 classes come from what other tools detect, and SMARTIAN was then built to cover them.
 - ILF comes close: replayable, public, 7 classes. It misses on the benchmark and on integer bugs.
 
@@ -322,7 +321,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 
 ## Slide 6
 
-**Title:** A contract's storage carries over between transactions
+**Title:** Storage carries over between transactions
 
 **On-slide content**
 - Storage stays; memory and stack do not

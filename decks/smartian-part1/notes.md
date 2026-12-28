@@ -6,8 +6,8 @@
 - **Language:** slides in English; chat with the user in 繁體中文.
 - **Format:** PowerPoint (.pptx).
 - **Speaker:** philosophy background, no programming. Short bullet notes only; no script allowed.
-- **Style:** NOT chosen. To be discussed with the user, using saved repo resources.
-- **Status:** content skeleton written: `smartian_part1_outline.md` (11 slides, 12 min full, 10 min with cuts).
+- **Style:** Raw Grid, original colours (user, 2026-12-28). Every box has the hard shadow. Few words on slides; detail lives in the speaker notes.
+- **Status:** draft 1 of the deck: `smartian-part1.pptx`, built by `build.py` from `smartian_part1_outline.md` (titles and notes are read from it). 11 slides + 7 hidden parts pages for teammates. Rebuilding overwrites hand edits: once anyone edits the .pptx, change the .pptx directly.
 
 ## Decisions
 - Slide order fixed by the user. Q&A stays as notes, no slide.
@@ -18,13 +18,12 @@
 - Before slide text is final, do an editing pass with the `humanizer` skill, titles first.
 - From the NTU info-session deck: plain titles, no slogans, no small grey English corner labels.
 
-## Style discussion (nothing chosen yet)
+## Style discussion (settled: Raw Grid original)
 - Library + chart proposals shown on one private page (https://claude.ai/artifact/AM9CoztUp7LkhAma3wEtFk).
 - Idea to discuss: f, g, h are always the same three cards (2c, 7, 8), so the audience sees order change.
 - Chart rule to discuss: accent fill = "the thing to look at" only; same meaning on every slide.
 
 ## Open questions
-- Which look? Raw Grid black, Raw Grid NTU navy/red, or a brand theme.
 - Do Gao and the third speaker use the same template?
 - Is PropertyGPT's prover based on symbolic execution? Unverified.
 - Team to agree on test case / seed / sequence wording (paper uses them interchangeably).
