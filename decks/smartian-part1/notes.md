@@ -39,3 +39,6 @@ The user is still adding suggestions.
 
 ROUND 1 (before): design 6, clarity 7, idea 6, content 8, overall 6.5. 74 shadowed boxes on 11 slides.
 ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, columns, table, number+list, step lines, code split, two rows, bars+field. No repeats in a row. 12 shadowed boxes, all transactions.
+
+## Change list 2 (user is still adding; DO NOT build until they say go; numbers = page numbers in the .pptx)
+1. Page 10 (Fig 1 code): go back to the original draft 1 style: code in a white box with the hard shadow, not the black half page. The old version is `fig1()` in `build.py` at commit 6218a48.
