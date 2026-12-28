@@ -125,10 +125,10 @@ def runs(p, text, size=None, color=None, font=None, bold=None):
 
 def text(s, x, y, w, h, t, size=18, color='ink', font=BODY, bold=False, align='l', anchor='m', name=None):
     b = s.shapes.add_textbox(px(x), px(y), px(w), px(h)); b.name = name or 'Text: ' + t[:24]
-    _fill_text(b.text_frame, [(t, size, color, font, bold)], align, anchor); return b
+    fill_text(b.text_frame, [(t, size, color, font, bold)], align, anchor); return b
 
 
-def _fill_text(tf, lines, align='c', anchor='m', pad=6):
+def fill_text(tf, lines, align='c', anchor='m', pad=6):
     tf.word_wrap = True; tf.vertical_anchor = {'m': MSO_ANCHOR.MIDDLE, 't': MSO_ANCHOR.TOP}[anchor]
     tf.margin_left = tf.margin_right = px(pad); tf.margin_top = tf.margin_bottom = px(2)
     for i, (t, size, color, font, bold) in enumerate(lines):
@@ -153,7 +153,7 @@ def box(s, x, y, w, h, t='', fill='paper', size=22, sub=None, subsize=15, shadow
     sp.append(parse_xml(SHADOW(shadow) if shadow else f'<a:effectLst {NS}/>'))
     on = 'paper' if fill == 'ink' else 'ink'
     L = ([(t, size, on, font, False)] if t else []) + ([(sub, subsize, on if fill == 'ink' else 'muted' if fill == 'paper' else 'ink', BODY, False)] if sub else [])
-    if L: _fill_text(b.text_frame, L, align, anchor, pad)
+    if L: fill_text(b.text_frame, L, align, anchor, pad)
     return b
 
 
@@ -188,15 +188,16 @@ def _ln(c, both, dash, head, name):
 def tx_card(s, x, y, fn, sender, ether='0', fill='green', w=210, h=186):
     """Transaction card: function, sender, ether."""
     o = box(s, x, y, w, h, name='Card frame')
-    hd = box(s, x, y, w, 66, fn, fill, 24, shadow=0, name='Function')
+    hd = box(s, x, y, w, 66, fn, fill, 28, shadow=0, name='Function')
     r = (h - 66) / 2
-    a = box(s, x, y + 66, w, r, f'from  {sender}', size=16, font=BODY, shadow=0, align='l', pad=14, name='Sender')
-    b = box(s, x, y + 66 + r, w, r, f'ether  {ether}', size=16, font=BODY, shadow=0, align='l', pad=14, name='Ether')
+    a = box(s, x, y + 66, w, r, f'from  {sender}', size=18, font=BODY, shadow=0, align='l', pad=14, name='Sender')
+    b = box(s, x, y + 66 + r, w, r, f'ether  {ether}', size=18, font=BODY, shadow=0, align='l', pad=14, name='Ether')
     g = group(s, [o, hd, a, b], f'Transaction card {fn}'); g.frame = o; return g
 
 
-def meter(s, x, y, n, total=13, cw=17, h=22, gap=4):
-    c = [box(s, x + i * (cw + gap), y, cw, h, fill='ink' if i < n else 'paper', shadow=0, line=1, name=f'Cell {i+1}') for i in range(total)]
+def meter(s, x, y, n, total=13, cw=17, h=22, gap=4, dot=False):
+    if dot: h = cw
+    c = [box(s, x + i * (cw + gap), y, cw, h, fill='ink' if i < n else 'paper', shadow=0, line=1, name=f'Cell {i+1}', shape=MSO_SHAPE.OVAL if dot else MSO_SHAPE.RECTANGLE) for i in range(total)]
     return group(s, c, f'Meter {n} of {total}')
 
 
@@ -212,11 +213,12 @@ def mark(s, cx, cy, ok, size=22):
     return group(s, L, 'Cross')
 
 
-def table(s, x, y, w, row_h, rows, col_w, size=16, hi=None, header=True):
-    """Real PowerPoint table on a black backing that gives it the hard shadow."""
+def table(s, x, y, w, row_h, rows, col_w, size=16, hi=None, header=True, plain=False):
+    """Real PowerPoint table on a black backing that gives it the hard shadow. plain=True: no frame, no shadow, only rules between rows."""
     h = row_h * len(rows)
-    bk = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, px(x + 6), px(y + 6), px(w), px(h)); bk._element.remove(bk._element.find(qn('p:style')))
-    bk.fill.solid(); bk.fill.fore_color.theme_color = COL['ink']; bk.line.fill.background(); bk.name = 'Table shadow (move with the table)'
+    if not plain:
+        bk = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, px(x + 6), px(y + 6), px(w), px(h)); bk._element.remove(bk._element.find(qn('p:style')))
+        bk.fill.solid(); bk.fill.fore_color.theme_color = COL['ink']; bk.line.fill.background(); bk.name = 'Table shadow (move with the table)'
     gf = s.shapes.add_table(len(rows), len(col_w), px(x), px(y), px(w), px(h)); gf.name = 'Table'; t = gf.table
     pr = t._tbl.tblPr
     for k in list(pr.attrib): del pr.attrib[k]
@@ -226,11 +228,11 @@ def table(s, x, y, w, row_h, rows, col_w, size=16, hi=None, header=True):
         t.rows[r].height = px(row_h); top = header and r == 0
         for c, v in enumerate(row):
             cell = t.cell(r, c); cell.vertical_anchor = MSO_ANCHOR.MIDDLE; cell.margin_left = cell.margin_right = px(12); cell.margin_top = cell.margin_bottom = px(2)
-            cell.fill.solid(); cell.fill.fore_color.theme_color = COL['ink' if top else 'pink' if r == hi else 'paper']
-            runs(cell.text_frame.paragraphs[0], v, 13 if top else size, 'paper' if top else 'ink', TITLE if c == 0 and not top else BODY, top)
+            cell.fill.solid(); cell.fill.fore_color.theme_color = COL['pink' if r == hi else 'paper' if plain or not top else 'ink']
+            runs(cell.text_frame.paragraphs[0], v, 13 if top else size, ('muted' if plain else 'paper') if top else 'ink', TITLE if c == 0 and not top else BODY, top)
             tc = cell._tc.get_or_add_tcPr()
             for i, tag in enumerate(('lnL', 'lnR', 'lnT', 'lnB')):
-                on = tag in ('lnT', 'lnB') or (tag == 'lnL' and c == 0) or (tag == 'lnR' and c == len(row) - 1)
+                on = (tag == 'lnB' and r < len(rows) - 1) or (tag == 'lnT' and r) if plain else tag in ('lnT', 'lnB') or (tag == 'lnL' and c == 0) or (tag == 'lnR' and c == len(row) - 1)
                 tc.insert(i, parse_xml(f'<a:{tag} {NS} w="{28575 if on else 0}">' + ('<a:solidFill><a:schemeClr val="tx1"/></a:solidFill>' if on else '<a:noFill/>') + f'</a:{tag}>'))
     return gf
 
@@ -254,6 +256,39 @@ def chart(s, kind, x, y, w, h, cats, series):
             sr.format.line.color.theme_color = COL[{'pink': 'ink', 'green': 'mid', 'ink': 'muted'}.get(c, c)]; sr.format.line.width = Pt(3.5 if c == 'pink' else 2.25)
             sr.marker.style = None
     gf.name = f'Chart ({kind})'; return gf
+
+
+# ---- open parts: no frame, no shadow ------------------------------------------
+def rule(s, x1, y1, x2, y2, w=2.25, color='ink', name='Rule'):
+    l = free_arrow(s, x1, y1, x2, y2, head=False, name=name); l.line.width = Pt(w); l.line.color.theme_color = COL[color]; return l
+
+
+def field(s, x, y, w, h, c, name='Colour field'):
+    """Flat colour area that bleeds to the edges. Not a box, so no border and no shadow."""
+    f = box(s, x, y, w, h, fill=c, shadow=0, name=name); f.line.fill.background(); return f
+
+
+def dot(s, cx, cy, d, c='ink', line=2.25, name='Dot'):
+    return box(s, cx - d / 2, cy - d / 2, d, d, fill=c, shadow=0, line=line, shape=MSO_SHAPE.OVAL, name=name)
+
+
+def arc(s, cx, cy, r, a1, a2, head=True, name='Ring arrow'):
+    """Clockwise ring segment. Degrees: 0 right, 90 bottom, 180 left, 270 top."""
+    a = s.shapes.add_shape(MSO_SHAPE.ARC, px(cx - r), px(cy - r), px(2 * r), px(2 * r)); a.name = name
+    a._element.remove(a._element.find(qn('p:style'))); g = a._element.spPr.find(qn('a:prstGeom'))
+    g.remove(g.find(qn('a:avLst'))); g.append(parse_xml(f'<a:avLst {NS}><a:gd name="adj1" fmla="val {int(a1 % 360 * 60000)}"/><a:gd name="adj2" fmla="val {int(a2 % 360 * 60000)}"/></a:avLst>'))
+    a.fill.background(); a.line.color.theme_color = COL['ink']; a.line.width = Pt(4)
+    if head: a.line._get_or_add_ln().append(parse_xml(f'<a:tailEnd {NS} type="triangle" w="med" len="med"/>'))
+    return a
+
+
+def path(s, pts, w=5, name='Step line'):
+    fb = s.shapes.build_freeform(px(pts[0][0]), px(pts[0][1])); fb.add_line_segments([(px(a), px(b)) for a, b in pts[1:]], close=False)
+    m = fb.convert_to_shape(); m._element.remove(m._element.find(qn('p:style'))); m.fill.background()
+    m.line.width = Pt(w); m.line.color.theme_color = COL['ink']; m.line._get_or_add_ln().append(parse_xml(f'<a:miter {NS} lim="800000"/>')); m.name = name; return m
+
+
+def background(s, c): s.background.fill.solid(); s.background.fill.fore_color.theme_color = COL[c]
 
 
 # ---- icons ------------------------------------------------------------------

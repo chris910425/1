@@ -102,7 +102,7 @@ Page references and table values were checked against the PDF. The Table II rows
 
 **Speaker notes**
 - Fuzzing: run a program many times with changing inputs and watch what happens
-- Walk the loop once, pointing at each box
+- Walk the loop once, pointing at each step
 - Two checks, two questions: "is it a bug?" and "did we see anything new?"
 - Coverage is the memory of the loop: it decides what is worth keeping
 - Paper's budget: one hour per contract
@@ -161,7 +161,7 @@ function check(uint x) {
 - Run 2: 5 takes the same path as 0, nothing learned, thrown away
 - Run 3: 151 gets through the first door, so it is kept
 - Run 4: one small step from 151 to 152 opens the second door
-- Remember this rule. Slide 8 shows where it fails for contracts
+- Remember this rule. We will see later where it fails for contracts
 
 **Source:** [not in paper]
 
@@ -183,7 +183,7 @@ function check(uint x) {
 **Visual:** Own diagram: three transaction cards in a row, each showing sender, function + arguments, and ether value. Mark which part each mutation changes. Use f, g and h from Fig 1 so the audience meets them early.
 
 **Speaker notes**
-- In 2b the input was one number; here it is a short story of several transactions
+- In the toy example the input was one number; here it is a short story of several transactions
 - Nothing touches the real Ethereum network; it runs on an emulator (Nethermind EVM)
 - Two levels, three things that change: arguments and sender inside one transaction, order across the sequence
 - Closing line: "The order level is where it gets hard. We'll come back to this."
@@ -362,7 +362,7 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 **Visual:** Fig 1, PDF p.3, right column. Retype the code rather than cropping it, and **keep the original line numbers**: Gao's part and the paper refer to lines 12, 15, 16 and 20. Mark those lines.
 
 **Speaker notes** (line by line)
-- **Lines 3–6:** four boxes in storage: owner, stateA, stateB, and CONST, which is 32
+- **Lines 3–6:** four values in storage: owner, stateA, stateB, and CONST, which is 32
 - **Lines 8–10, constructor:** runs once, at deployment. `msg.sender` is whoever sends the transaction, so the deployer is saved as owner
 - **Lines 11–13, f(x):** if the sender is the owner, write x into stateA. Anyone else: nothing happens
 - **Lines 14–18, g(y):** `%` means remainder. If stateA divided by 32 leaves 1, write y − 10 into stateB. 33 works: 32 + 1
@@ -404,7 +404,7 @@ Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown a
 - Objection: then shuffle the order. Fair, and existing fuzzers do
 - Reply: the right order may turn up, but the fuzzer cannot recognise it
 - Compare the rows: identical branches, so S_A looks like nothing new
-- Yet S_A is one change away from the bug. This is the 2b rule failing
+- Yet S_A is one change away from the bug. This is the "keep what reaches new code" rule failing
 - Coverage records which branches were reached. It does not record their order, or whether h read g's value
 
 **Q&A backup**

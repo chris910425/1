@@ -29,24 +29,13 @@
 - Team to agree on test case / seed / sequence wording (paper uses them interchangeably).
 - This repo is public on GitHub, so this folder is readable by anyone.
 
-## Change list (user is still adding; DO NOT build until they say go)
-1. Add a cover: "SMARTIAN" very large; small line "Enhancing Smart Contract Fuzzing with Static and Dynamic Data-Flow Analyses"; an area for the three team members' names (names and order still needed).
-2. Whole deck: reads as a pile of boxes, tiring to look at. Proposal below, awaiting the user's reaction.
-3. Our own slip: slide 11 "found in seconds" now breaks onto two lines; widen that text box.
+## Change list
+Done 2026-12-28 (draft 2, now the main deck: cover + 11 slides + 8 hidden parts pages):
+1. Cover: SMARTIAN, subtitle, names in the user's order (Chang Chun-Wei, Gao JianLin, Liu XinYu).
+2. Fewer boxes. Rule: only a transaction (f, g, h) is a box with a shadow; everything else is type, lines, dots or a colour field. User saw trials of slides 1 and 5, then asked for the rest.
+3. "found in seconds" fits on one line.
+4. Speaker notes no longer point to "boxes" or old slide numbers (page number = outline order + cover).
+The user is still adding suggestions.
 
-### Proposal for 2 (Claude, not approved)
-- Rule: only a transaction (f, g, h) is a box with a shadow. Everything else becomes type, lines, circles or a full colour field.
-- 1 full pink page, one giant number. 2a real ring with a pile of round seeds. 2b one forking path, four runs going deeper. 2c keep cards. 3 three words in open columns, no frames. 4 table with thin rules, dots for 13. 5 giant "13" + word list. 6 two step lines ending at 0 and 12. 7 code on a black half page + f, g, h. 8 keep cards, "same coverage" as plain text. 9 time lines, then the two needs in large type.
-
-ROUND 1 (2026-12-28)
-Seen in one second (cover / weakest slide): no cover; slide 7 (13 kinds) = a wall of 13 boxes
-Idea (one sentence): f, g, h as the same cards, but hidden because everything else is a card too
-Layout words: 1=boxes 2=flow 3=flow 4=flow 5=cards 6=table 7=grid 8=flow 9=split 10=flow 11=bars
-Scores: design 6 · clarity 7 · idea 6 · content 8 → overall 6.5
-Caps applied: three in a row with the same layout word (2, 3, 4): design ≤ 6.5
-Top three problems:
-1. 74 shadowed boxes on 11 slides; no slide is dominated by anything else. Fix: the rule above.
-2. Every slide is white with the same header and mid-size objects. Fix: 2-3 full colour pages, bigger scale contrast.
-3. Slide 7: 13 near-equal boxes. Fix: one giant "13" and a plain word list.
-
-2026-12-28: user asked to see two slides first. Trial of slides 1 and 5 in `trial-slides-1-and-5.pptx` (`build_trial.py`); main deck unchanged. No boxes on either: full colour field, 290/250 pt number, 3px rules. Awaiting reaction.
+ROUND 1 (before): design 6, clarity 7, idea 6, content 8, overall 6.5. 74 shadowed boxes on 11 slides.
+ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, columns, table, number+list, step lines, code split, two rows, bars+field. No repeats in a row. 12 shadowed boxes, all transactions.
