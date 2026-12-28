@@ -48,3 +48,5 @@ Top three problems:
 1. 74 shadowed boxes on 11 slides; no slide is dominated by anything else. Fix: the rule above.
 2. Every slide is white with the same header and mid-size objects. Fix: 2-3 full colour pages, bigger scale contrast.
 3. Slide 7: 13 near-equal boxes. Fix: one giant "13" and a plain word list.
+
+2026-12-28: user asked to see two slides first. Trial of slides 1 and 5 in `trial-slides-1-and-5.pptx` (`build_trial.py`); main deck unchanged. No boxes on either: full colour field, 290/250 pt number, 3px rules. Awaiting reaction.
