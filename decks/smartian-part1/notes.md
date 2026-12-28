@@ -42,3 +42,5 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
 
 ## Change list 2 (user is still adding; DO NOT build until they say go; numbers = page numbers in the .pptx)
 1. Page 10 (Fig 1 code): go back to the original draft 1 style: code in a white box with the hard shadow, not the black half page. The old version is `fig1()` in `build.py` at commit 6218a48.
+2. Page 2 (The DAO): stress $70M as well as 3.6M. 3.6M is a bit too big now; shrink it so both big numbers fit. Bottom-left text must change, since it currently says "worth $70M in 2016".
+   Claude's proposal (not confirmed): two equal numbers side by side, about 150 pt (now 290), split by the vertical line. Small label under each: "ether stolen" / "value in 2016". Bottom-left becomes "reentrancy / called again midway" (same words as page 8); bottom-right "no patch" stays.
