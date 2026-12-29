@@ -86,3 +86,10 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     ON HOLD (user): not sure page 9 is in the right place, and finds its step-line picture not very necessary. They have not read that part of the paper yet and will come back to it. Do NOT change page 9 until then; ask about it before building.
     Ideas to bring back: (a) move it right after page 5, so sequence -> storage -> why order matters run together; (b) drop the picture and say it on page 5 or page 10, where f writes stateA and g reads it.
     Earlier proposal, also on hold: no new page. Page 9 title -> "Storage makes transaction order matter"; label the line "balance in storage". Speaker notes page 9: storage persists -> order changes the result -> the fuzzer must find the order too. Page 11: and coverage cannot see it.
+13. NEW content for the "A contract is tested with a list of transactions" slide (page 5), given by the user 2026-12-29. Picture made first, WAITING for the go: `draft-order-slide.png`; code ready in `order_slide.py` (`order_slide(prs)`), speaker notes included word for word.
+    - Title "Same transactions, different order, different result". Row A ends at 0, row B at 12. Transactions = boxes, balances = plain values.
+    - Position: right after the 13 bug classes, right before Fig 1. It therefore takes the place of page 9 (same 10 / +2 / -12 example), so page 9 goes and item 12 is settled by this slide.
+    - Do not show f, g or h on any slide before Fig 1. Checked: page 5 was the only one.
+    - Removed with page 5: who sends a transaction, arguments. Fig 1's speaker notes must explain msg.sender / the deployer (they already do).
+    - Update the outline to match (slide 2c out, slide 6 replaced) when building.
+    Order after all changes: cover, The DAO, What is fuzzing, definition, loop, problem statement, table, 13 bugs, THIS, Fig 1, S_A / S_B, closing = 12 pages.
