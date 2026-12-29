@@ -75,3 +75,8 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
    - Centre text "one hour" -> "repeat for one hour".
    - Pink circle: label "picked" (or explain it aloud). Claude: use the label; it sits where the arrow to Mutate starts.
    Speaker note: one hour is the paper's budget per contract, not a rule of fuzzing. Wording across the deck: a test case is what gets run; a seed is one that was kept.
+10. Page 4 (toy bug, four runs), CONFIRMED by the user:
+   - Title -> "Keeping 151 leads to the bug" (the user asked what the page was for, so the point must be in the title).
+   - 151 line in pink, label "new code, keep" (matches "New code?" on page 3). Keep one pink emphasis: the bug dot then goes black or white.
+   - Small label "input" above the numbers on the left.
+   Change the title in the outline (slide 2b) too, since build.py reads it from there.
