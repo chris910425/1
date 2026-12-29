@@ -19,21 +19,24 @@ Source: Concept: paper §I and §II-A (PDF p.1-2). The balance example is ours.'
 
 def order_slide(prs):
     s = slide(prs, 'Same transactions, different order, different result', NOTES)
-    field(s, 970, 102, 310, 446, 'pink', 'Final balances')
-    def value(x, cy, n, w=100, size=40, font=BODY):
-        b = s.shapes.add_textbox(px(x), px(cy - 55), px(w), px(110)); b.name = f'Balance {n}'
-        fill_text(b.text_frame, [('balance', 16, 'ink' if font == TITLE else 'muted', BODY, False), (n, size, 'ink', font, False)], 'c', 'm', 0); return b
-    for cy, steps in ((218, (('deposit 2', '', 'paper'), '12', ('withdraw 12', '✓', 'paper'), '0')),
-                      (432, (('withdraw 12', '✗  only 10', 'pink'), '10', ('deposit 2', '', 'paper'), '12'))):
-        (t1, s1, c1), mid, (t2, s2, c2), end = steps
-        k = [value(36, cy, '10'), box(s, 184, cy - 60, 250, 120, t1, c1, 26, s1 or None, 24, name=f'Transaction {t1}'), value(484, cy, mid),
-             box(s, 634, cy - 60, 250, 120, t2, c2, 26, s2 or None, 30, name=f'Transaction {t2}')]
-        for b in (k[1], k[3]):
-            for p in b.text_frame.paragraphs[1:]:
-                for r in p.runs: r.font.color.theme_color = COL['ink']; r.font.bold = True
-        for a, b in zip(k, k[1:]): arrow(s, a, b)
-        e = value(1000, cy, end, 250, 88, TITLE); e.top, e.height = px(cy - 92), px(184)
-        arrow(s, k[3], e)
+    field(s, 960, 102, 320, 446, 'pink', 'Final balances')
+    def slot(x, cy, n, w=150, h=128, head=40, size=40, hs=16):
+        """Storage slot: green name strip, value below. The balance is what the contract stores."""
+        f = box(s, x, cy - h / 2, w, h, name='Slot frame')
+        g = group(s, [f, box(s, x, cy - h / 2, w, head, 'balance', 'green', hs, shadow=0, name='Slot name'),
+                      box(s, x, cy - h / 2 + head, w, h - head, n, 'paper', size, shadow=0, name='Slot value')], f'Balance {n}')
+        g.frame = f; return g
+    for cy, a, mid, b, end in ((218, 'deposit 2', '12', 'withdraw 12', '0'), (432, 'withdraw 12', '10', 'deposit 2', '12')):
+        k = [slot(48, cy, '10'), slot(500, cy, mid), slot(1000, cy, end, 236, 176, 46, 80, 18)]
+        for n, (l, x1, x2) in enumerate(((a, 198, 500), (b, 650, 960))):
+            c = (x1 + x2) / 2; fail = cy > 300 and n == 0
+            arrow(s, k[n].frame, k[n + 1].frame)
+            text(s, c - 145, cy - 74, 290, 48, l, 25, font=TITLE, align='c', name=f'Transaction {l}')
+            if l == 'withdraw 12':
+                dot(s, c, cy, 46, 'pink' if fail else 'paper', name='Result')
+                if fail: [rule(s, c - 9, cy - 9 * d, c + 9, cy + 9 * d, 3.25, name='Cross') for d in (1, -1)]
+                else: mark(s, c, cy, 1, 22)
+            if fail: text(s, c - 100, cy + 26, 200, 40, 'only 10', 20, align='c', name='Why it fails')
     rule(s, 0, 548, 1280, 548)
     text(s, 42, 576, 1190, 80, 'The balance is kept in storage. Each transaction reads what the last one left.', 23)
     text(s, 42, 682, 400, 26, 'Our own example', 11, 'muted', name='Source')
