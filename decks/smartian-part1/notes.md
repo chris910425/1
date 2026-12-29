@@ -68,3 +68,10 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
    Follow the PAPER where the talk is looser: talk "doesn't report where the bug is triggered" = paper "do not produce replayable test cases"; talk "not open-sourced" = paper "do not always provide" tool or data; talk "all fails in detecting" = paper "prone to potential failure".
 8. Scope check: the user asked whether their part must explain how SMARTIAN works. No: that is §III-B onward (Gao). User's part says what SMARTIAN is in one sentence and hands over. No new page, no contributions list (user's earlier decision stands).
    Speaker notes to add when building: page 8, "SMARTIAN is the authors' own grey-box fuzzer for smart contracts" (grey-box = it sees some of what happens inside, such as which code ran); page 12, Generate -> static analysis before fuzzing, Recognise -> data-flow feedback during fuzzing.
+9. Page 3 (fuzzer loop), user's list, record as given:
+   - Mutate -> Execute arrow: label "test case".
+   - Under "Bug?": small "bug oracle" (Gao will use the term).
+   - Under "New code?": small "coverage" (used later for S_A and S_B).
+   - Centre text "one hour" -> "repeat for one hour".
+   - Pink circle: label "picked" (or explain it aloud). Claude: use the label; it sits where the arrow to Mutate starts.
+   Speaker note: one hour is the paper's budget per contract, not a rule of fuzzing. Wording across the deck: a test case is what gets run; a seed is one that was kept.
