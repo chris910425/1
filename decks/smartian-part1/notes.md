@@ -80,3 +80,5 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
    - 151 line in pink, label "new code, keep" (matches "New code?" on page 3). Keep one pink emphasis: the bug dot then goes black or white.
    - Small label "input" above the numbers on the left.
    Change the title in the outline (slide 2b) too, since build.py reads it from there.
+11. Page 4 (toy bug): the user asks whether it can go, explaining on page 3 only. Claude's advice (NOT yet confirmed): yes. Take it out of the talk but keep it as a hidden backup page for Q&A, with the item 10 changes. Saves about a minute, which the two new fuzzing pages use up.
+    If confirmed: page 3 notes get the 151 -> 152 example in two spoken lines ("151 is not the bug, but it reaches new code, so it is kept; one small change gives 152, the bug"). Page 5 note "In the toy example the input was one number" and page 11 notes must point to page 3's "New code?" instead.
