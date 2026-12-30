@@ -95,6 +95,7 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     Order after all changes: cover, The DAO, What is fuzzing, definition, loop, problem statement, table, 13 bugs, THIS, Fig 1, S_A / S_B, closing = 12 pages.
 14. Problem statement page (new page 6), user's wording and icons 2026-12-30. Draws on item 7; code ready in `problem_slide.py`, picture `draft-problem-slide.png`, WAITING for the go.
     - Big words stay Replayable / Public / Broad; subtitles as questions, exactly: "Can anyone reproduce the bug?", "Can anyone get the tool and data?", "Can it find many kinds of bugs?"
-    - Icons: Public keeps the globe. Replayable = play triangle inside a circular arrow (like YouTube replay). Broad = open: A lens with three shapes (Claude's pick, in the draft), B one dot fanning out to four shapes, C four different bugs (`draft-broad-icons.png`).
-    - Claude's merge with item 7 (not confirmed): the title says existing tools fall short, and the pink strip uses the same question form: "Order / Can it find the right order of transactions?" (replaces "Can miss the right transaction order" and the "Hard to replay..." headings).
+    - Icons: Public keeps the globe. Replayable = play triangle inside a circular arrow (like YouTube replay). Broad: A lens (chosen) with three shapes (Claude's pick, in the draft), B one dot fanning out to four shapes, C four different bugs (`draft-broad-icons.png`).
+    - DECIDED by the user: Broad = icon A. Order is NOT on this page: the paper lists three issues and raises order separately, so the pink strip is dropped and order first comes up on page 9 (its first speaker note already makes that link). This overrides the strip in item 7.
+    - Title therefore "Existing tools fall short in three ways", which also matches page 7, "None of the seven earlier fuzzers does all three".
     - When building: add the chosen icons to the kit and the hidden icon page.

@@ -43,16 +43,14 @@ def bugs(s, x, y, z=170):
 
 
 def problem_slide(prs, broad=lens, notes=''):
-    s = slide(prs, 'Existing tools fall short in four ways', notes)
+    s = slide(prs, 'Existing tools fall short in three ways', notes)
     for i, (t, sub, ic) in enumerate((('Replayable', 'Can anyone reproduce the bug?', replay), ('Public', 'Can anyone get the tool and data?', None), ('Broad', 'Can it find many kinds of bugs?', broad))):
         x = i * 427
-        if i: rule(s, x, 100, x, 548)
-        if ic: ic(s, x + 48, 142, 160)
-        else: icon(s, 'globe', x + 48, 142, 160, line=4)
-        text(s, x + 42, 362, 380, 76, t, 38, font=TITLE); text(s, x + 42, 440, 382, 48, sub, 17)
-    field(s, 0, 548, 1280, 172, 'pink', 'Main problem'); rule(s, 0, 548, 1280, 548)
-    text(s, 42, 560, 330, 100, 'Order', 46, font=TITLE); text(s, 469, 560, 770, 100, 'Can it find the right order of transactions?', 25)
-    text(s, 42, 682, 400, 26, 'Choi et al. 2021, §I', 11, name='Source')
+        if i: rule(s, x, 100, x, 720)
+        if ic: ic(s, x + 48, 180, 170)
+        else: icon(s, 'globe', x + 48, 180, 170, line=4)
+        text(s, x + 42, 450, 380, 76, t, 38, font=TITLE); text(s, x + 42, 530, 382, 48, sub, 17)
+    text(s, 42, 682, 400, 26, 'Choi et al. 2021, §I', 11, 'muted', name='Source')
     return s
 
 
