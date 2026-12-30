@@ -99,3 +99,7 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     - DECIDED by the user: Broad = icon A. Order is NOT on this page: the paper lists three issues and raises order separately, so the pink strip is dropped and order first comes up on page 9 (its first speaker note already makes that link). This overrides the strip in item 7.
     - Title therefore "Existing tools fall short in three ways", which also matches page 7, "None of the seven earlier fuzzers does all three".
     - When building: add the chosen icons to the kit and the hidden icon page.
+15. Page 7 (table): the user noticed it does not show all tools. Table II has 24 rows (23 earlier tools + SMARTIAN): 9 static analyzers, 7 symbolic executors, 8 fuzzers. Our slide had 6, only 3 of them earlier fuzzers, while the title talks about seven.
+    Claude's proposal (not confirmed): show all seven earlier fuzzers + SMARTIAN, drop the Kind column and the two symbolic executors. Picture `draft-fuzzer-table.png`, code `fuzzer_table.py`. Counts read off Table II (p.3): ContractFuzzer 5, ContraMaster 3, Echidna 1, Harvey 7, ILF 7, Reguard 1, sFuzz 6, SMARTIAN 13. "?" = tool not public, authors could not tell.
+    Speaker notes when building: add "the paper compares 23 earlier tools; here are the seven fuzzers"; keep the Manticore point as Q&A backup (symbolic executor, passes the first three columns, 9 of 13).
+    Checked by the user's screenshot: the .pptx opens correctly in real PowerPoint with Segoe UI Black (page 7).
