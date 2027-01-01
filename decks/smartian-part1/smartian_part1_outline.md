@@ -12,7 +12,7 @@ Full content and speaker notes. The slides themselves carry much less text: see 
 
 ## Check against the PDF
 
-Page references and table values were checked against the PDF. The Table II rows (tool columns and bug-class counts 9, 11, 1, 7, 6, 13) all match. These points did not match, or claimed more than the paper does. **Each fix is already made in the slides below.**
+Page references and table values were checked against the PDF. The Table II rows (tool columns and bug-class counts 9, 11, 1, 7, 6, 13) all match. These points did not match, or claimed more than the paper does. **Each fix is already made.** Slide numbers in this table are those of the first draft (1, 2a, 2b, 2c, 3 to 9); everywhere else they are the page numbers of the PowerPoint file.
 
 | # | Slide | Draft said | Paper says | Fix |
 |---|---|---|---|---|
@@ -31,55 +31,40 @@ Page references and table values were checked against the PDF. The Table II rows
 
 **Three more points**
 
-- **Terminology:** the paper uses "transaction sequence", "test case" and "seed" interchangeably (p.4, footnote 1). Slide 2a separates them. Agree on this with Gao and the third speaker.
-- **A tension in the paper itself:** p.1 says "all the existing tools we found suffer from one or more" of the three issues. Table II shows Manticore passing the first two, with 9 of 13 classes. A careful listener may notice.
+- **Terminology:** the paper uses "transaction sequence", "test case" and "seed" interchangeably (p.4, footnote 1). Slide 5 separates them. Agree on this with Gao and the third speaker.
+- **A tension in the paper itself:** p.1 says "all the existing tools we found suffer from one or more" of the three issues. Table II shows Manticore passing the first two, with 9 of 13 classes. A careful listener may notice, since our slide 7 counts Manticore in all three bars.
 - **The "about 900 s" timestamp figure** is not in the paper. A web search found that the main proof-of-work clients rejected blocks more than about 15 s in the future. Do not say 900 s unless you can cite a source.
 
 ---
 
 ## Timing
 
-| Slide | 1 | 2a | 2b | 2c | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Total |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Full version (min) | 1 | 1 | 1* | 1 | 1 | 1.5 | 1 | 1 | 1.5 | 1.5 | 0.5 | **12** |
-| 10-minute version | 0.75 | 1 | 1 | 0.75 | 0.5 | 1.25 | 0.5 | 0.75 | 1.5 | 1.5 | 0.5 | **10** |
+| Slide | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Minutes | 0.25 | 1 | 0.25 | 0.5 | 1.25 | 0.75 | 1 | 0.5 | 1 | 1.5 | 1.5 | 0.5 | **10** |
 
-\* The draft gave no time for 2b; 1 minute is an estimate.
-
-**To reach 10 minutes, with slides 3 and 4 kept separate:**
-1. Slide 5: say only the four highlighted classes (saves 0.5 min).
-2. Slide 3: name the three needs and move on; Oyente only if asked (saves 0.5 min).
-3. Slide 4: talk about the fuzzer rows and Manticore only (saves 0.25 min).
-4. Slide 6: skip the balance example (saves 0.25 min).
-5. Slides 1 and 2c: one sentence less each (saves 0.5 min).
-
-**Do not cut 2b, 7 or 8.** Slide 8 is the core of the argument, and it depends on the other two.
+These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 or 11: 11 is the core of the argument and depends on the others.
 
 ---
 
 # Act 1: Motivation
 
-## Slide 1
+## Slide 2
 
 **Title:** The DAO lost 3.6 million ether to one bug
 
-**On-slide content**
-- The DAO, 2016: one reentrancy bug
-- 3.6 million ether stolen, about USD 70 million at the time
-- Deployed code cannot be edited [not in paper]
-- So bugs must be found before deployment, by automated tools [not in paper: inference]
-
-**Visual:** A simple timeline: write code → deploy → attack. Mark "deploy" as the point after which the code is fixed. Own diagram [not in paper].
+**On the slide:** 3.6M "ether stolen" and $70M "value in 2016", same size, side by side. Below: reentrancy (called again midway) / no patch (after a contract is deployed).
 
 **Speaker notes**
 - The DAO: a shared investment fund run by a contract [not in paper]
-- Reentrancy: the attacker re-enters the withdrawal before the first one is finished
-- USD 70M is the paper's figure; other reports say 50M or 60M, depending on the ether price used [not in paper]
+- Reentrancy: the attacker calls the withdrawal again before the first one has finished
+- 3.6 million ether, about 70 million US dollars at the time
 - Ordinary software gets a patch; a deployed contract does not [not in paper]
-- So: test before deployment, and automate it
+- So bugs must be found before deployment, and by automatic tools
 
 **Q&A backup**
 - "Deployed code cannot be edited" has exceptions: The DAO loss was reversed by a hard fork in July 2016, and some contracts use upgradeable proxies [not in paper]. If challenged: the exception needed the whole network to change its rules.
+- USD 70M is the paper's figure; other reports say 50M or 60M, depending on the ether price used [not in paper].
 
 **Source:** §I, p.1 (The DAO figures)
 
@@ -87,25 +72,68 @@ Page references and table values were checked against the PDF. The Table II rows
 
 ---
 
-## Slide 2a
+## Slide 3
+
+**Title:** What is fuzzing and why it matters
+
+**On the slide:** Two lines of big type, the second one stepping down to the right.
+
+**Speaker notes**
+- Fuzzing finds bugs automatically, before a contract is deployed
+- That timing matters for contracts: after deployment there is no patch
+
+**Source:** Our own link [not in paper]
+
+**Time:** 0.25 min
+
+---
+
+## Slide 4
+
+**Title:** Definition of fuzzing
+
+**On the slide:** Quote: "Fuzzing refers to a process of **repeatedly running a program with generated inputs** …" (Manès et al., 2019).
+
+**Speaker notes**
+- Two parts: generated inputs, and running the program again and again
+- The source is a survey; one of its authors, Sang Kil Cha, also wrote the SMARTIAN paper
+
+**Q&A backup**
+- Checked word for word against the PDF. The full sentence: "At a high level, fuzzing refers to a process of repeatedly running a program with generated inputs that may be syntactically or semantically malformed." Malformed = broken or unusual on purpose.
+- Formal definition: fuzzing is "the execution of the PUT (Program Under Test) using input(s) sampled from an input space (the "fuzz input space") that protrudes the expected input space of the PUT". In short: feed a program inputs it was not expecting.
+- Fuzz: the word comes from Miller et al., 1990, "a stream of random characters to be consumed by a target program".
+- Fuzz testing: using fuzzing to test whether a program violates a security policy. Fuzzer: a program that does fuzz testing.
+- These three are quoted from the authors' LINE Developers talk (YouTube, 2021, from 10:27).
+
+**Source:** Manès et al., "The Art, Science, and Engineering of Fuzzing: A Survey", IEEE TSE 2019, abstract; reference [45] in the SMARTIAN paper [not in paper: SMARTIAN does not define fuzzing]
+
+**Time:** 0.5 min
+
+---
+
+## Slide 5
 
 **Title:** A fuzzer keeps the inputs that reach new code
 
-**On-slide content:** One figure. Caption: "Coverage feedback separates grey-box fuzzing from blind random testing."
-
-**Visual:** Own loop diagram [not in paper as a figure].
-- Main loop: seed pool → pick a seed → mutate → execute
-- After "execute", two separate checks:
-  - Bug oracle: is this a bug? Yes → report it
-  - New coverage? Yes → back into the seed pool. No → discard
-- Around the loop: "repeat until the time budget runs out"
+**On the slide:** Loop: Seeds (one "picked") → Mutate → "test case" → Execute → New code? (coverage) → yes, keep it. Side exit: Bug? (bug oracle) → Report. Centre: repeat for one hour.
 
 **Speaker notes**
-- Fuzzing: run a program many times with changing inputs and watch what happens
 - Walk the loop once, pointing at each step
-- Two checks, two questions: "is it a bug?" and "did we see anything new?"
-- Coverage is the memory of the loop: it decides what is worth keeping
-- Paper's budget: one hour per contract
+- A test case is what gets run; a seed is a test case that was kept
+- Two checks: the bug oracle asks "is it a bug?", coverage asks "did we reach new code?"
+- Example: the bug is at 152. The fuzzer tries 151: not the bug, but it reaches new code, so it is kept
+- One small change to 151 gives 152, the bug. Without keeping 151, the fuzzer would start from zero again
+- One hour is the budget the paper uses per contract, not a rule of fuzzing
+- Remember "New code?": we will see later where this check fails for contracts
+
+**Q&A backup**
+- The paper uses "transaction sequence", "test case" and "seed" interchangeably (p.4, footnote 1). We separate them for clarity.
+- Black-box fuzzers have no coverage feedback; the paper names ContractFuzzer as one (p.11).
+- Coverage feedback separates grey-box fuzzing from blind random testing.
+
+**Source:** General fuzzing background [not in paper as an explanation]; 151 and 152 are our own example. Terms: §II-C (p.3), §III-A (p.4), §IV-C (p.6-7). One hour: §V (p.8-10)
+
+**Time:** 1.25 min
 
 **Shared definitions for the whole team** (reference, not for the slide)
 
@@ -121,176 +149,85 @@ Page references and table values were checked against the PDF. The Table II rows
 | Replayable test case | One with all the transaction data needed to run it again |
 | Time budget | How long the fuzzer may run |
 
-**Q&A backup**
-- The paper uses "transaction sequence", "test case" and "seed" interchangeably (p.4, footnote 1). We separate them for clarity.
-- Black-box fuzzers have no coverage feedback; the paper names ContractFuzzer as one (p.11).
-
-**Source:** General fuzzing background [not in paper as an explanation]. Terms appear in §II-C (p.3), §III-A (p.4), §IV-C (p.6–7). One-hour budget: §V (p.8–10).
-
-**Time:** 1 min
-
 ---
 
-## Slide 2b [not in paper: own toy example]
+## Slide 6
 
-**Title:** The toy bug turns up on the fourth run
+**Title:** Existing tools fall short in three ways
 
-**On-slide content:** One table, with the toy function beside it.
-
-| Run | Test case | Branches reached | New coverage? | Decision |
-|---|---|---|---|---|
-| 1 | `check(0)` | A-false | yes (first run) | keep → seed |
-| 2 | `check(5)`, mutated from 0 | A-false | no | discard |
-| 3 | `check(151)`, mutated from 0 | A-true, B-false | yes | keep → seed |
-| 4 | `check(152)`, mutated from 151 | A-true, B-true | yes | keep, and the bug oracle fires → report `check(152)` |
-
-**Visual:** The table above plus this code:
-
-```solidity
-function check(uint x) {
-  if (x > 100) {          // branch A
-    if (x % 2 == 0) {     // branch B
-      bug();
-    }
-  }
-}
-```
+**On the slide:** Replayable: Can anyone reproduce the bug? / Public: Can anyone get the tool and data? / Broad: Can it find many kinds of bugs?
 
 **Speaker notes**
-- The function: a number comes in. Over 100? If yes, is it even? If yes, bug
-- Run 2: 5 takes the same path as 0, nothing learned, thrown away
-- Run 3: 151 gets through the first door, so it is kept
-- Run 4: one small step from 151 to 152 opens the second door
-- Remember this rule. We will see later where it fails for contracts
-
-**Source:** [not in paper]
-
-**Time:** 1 min (estimate)
-
----
-
-## Slide 2c
-
-**Title:** A contract is tested with a list of transactions
-
-**On-slide content**
-- Test case = ordered list of transactions, run on a local EVM emulator
-- Each transaction: sender, function + arguments, ether value
-- Inside a transaction, mutate the arguments: f(0) → f(33)
-- Inside a transaction, mutate the sender: deployer ↔ regular user
-- Across the sequence, mutate the order: insert, remove, swap
-
-**Visual:** Own diagram: three transaction cards in a row, each showing sender, function + arguments, and ether value. Mark which part each mutation changes. Use f, g and h from Fig 1 so the audience meets them early.
-
-**Speaker notes**
-- In the toy example the input was one number; here it is a short story of several transactions
-- Nothing touches the real Ethereum network; it runs on an emulator (Nethermind EVM)
-- Two levels, three things that change: arguments and sender inside one transaction, order across the sequence
-- Closing line: "The order level is where it gets hard. We'll come back to this."
+- The authors looked at the existing tools. Not every tool has all three problems, but each has at least one
+- Replayable: many tools do not produce test cases that can be run again. You get a report and have to trust it
+- Public: the tool or its test data is not always available, so nobody else can check the results
+- Broad: many tools cover only a few kinds of bugs
 
 **Q&A backup**
-- SMARTIAN treats the ether amount as one more argument (§IV-B, p.6).
-- This slide borrows a little from Gao's §IV-C1. Tell Gao, so it is not explained twice.
-
-**Source:** §I (p.1), §II-A (p.2), §IV-C1 (p.6), §IV-D (p.7)
-
-**Time:** 1 min
-
----
-
-## Slide 3
-
-**Title:** The authors ask three things of a testing tool
-
-**On-slide content**
-1. **Replayable test cases:** complete data anyone can rerun
-2. **Publicly available:** the tool, and ideally its benchmark
-3. **Various bug classes**, not just one or two
-
-Counter-example: Oyente gives only terse input information.
-
-**Visual:** Three numbered requirements, text only. Use the same three labels as column headings on slide 4.
-
-**Speaker notes**
-- A replayable test case is evidence: anyone can rerun it and see the bug
-- Without it, you have only a text report to trust
-- Oyente's case: another paper reports that it marks infeasible paths as feasible, so it warns about things that cannot happen
-- Public: other researchers can check the claims
-- Many classes: a tool for one bug type leaves the rest unchecked
-
-**Q&A backup**
-- The paper's list says only "publicly available". The benchmark part comes from its second complaint about existing tools (both p.1).
+- Example: Oyente gives only terse input information.
 - "Various bug classes" is never given a number.
+- The numbered list in the paper says only "publicly available". The data part comes from its second complaint about existing tools (both p.1).
 - Replayable cases also let researchers measure coverage and compare tools fairly (p.1, p.3).
 
 **Source:** §I (p.1), §II-C (p.3)
 
+**Time:** 0.75 min
+
+---
+
+## Slide 7
+
+**Title:** Few existing tools meet each requirement
+
+**On the slide:** Three bars out of 23 existing tools: Replayable 3, Public 7, Broad 7.
+
+**Speaker notes**
+- We counted the 23 existing tools in the paper's big comparison table
+- Replayable, 3 of 23: gives the exact steps to run the bug again
+- Public, 7 of 23: shares its test data
+- Broad, 7 of 23: covers 7 or more of the paper's 13 kinds of bugs. That is more than half; the cut-off is ours
+- No existing fuzzer meets all three. That is the gap SMARTIAN wants to fill
+
+**Q&A backup**
+- **Manticore is in all three bars.** It is a symbolic executor, not a fuzzer, and covers 9 of 13. The paper's claim is that no current fuzzer meets all three.
+- Replayable 3 = Manticore, Echidna, ILF. Full ticks only: Mythril and teEther are partial; sCompile, Harvey and Reguard are unknown.
+- Public 7 counts shared test data. 18 tools are public. Tool and data both public: 6 (Zeus shares data but not the tool).
+- Broad 7 = Mythril 11, Securify 10, Slither 10, Manticore 9, Remix 7, Harvey 7, ILF 7. No tool covers all 13.
+- Partly built in: the 13 kinds are the authors' own list, and SMARTIAN was built to cover it.
+- ILF comes closest among fuzzers: replayable, public tool, 7 kinds, but its data is not public.
+- The full Table II is on the backup page.
+
+**Source:** Counted from Table II (p.3); fuzzer claim: §I (p.1)
+
 **Time:** 1 min
 
 ---
 
-## Slide 4
-
-**Title:** None of the seven earlier fuzzers does all three
-
-**On-slide content:** One table, condensed from Table II.
-
-| Tool | Kind | Replayable | Public tool | Public benchmark | Bug classes (of 13) |
-|---|---|---|---|---|---|
-| Manticore | Symbolic executor | ✓ | ✓ | ✓ | 9 |
-| Mythril | Symbolic executor | partial | ✓ | ✗ | 11 |
-| Echidna | Fuzzer | ✓ | ✓ | ✓ | 1 |
-| ILF | Fuzzer | ✓ | ✓ | ✗ | 7 |
-| sFuzz | Fuzzer | ✗ | ✓ | ✗ | 6 |
-| **SMARTIAN** | Fuzzer | ✓ | ✓ | ✓ | 13 |
-
-Caption: "Selected from the 23 tools in Table II; ticks are the authors' own assessment."
-
-**Visual:** Rebuild the table from Table II (PDF p.3, top, full width). Do not crop it; the original is too dense to read on screen.
-
-**Speaker notes**
-- Three kinds: static analyzers read the code without running it; symbolic executors solve for inputs that reach each path; fuzzers actually run the code
-- The claim is about fuzzers: "none of the current smart contract fuzzers satisfies them all"
-- Manticore passes all three columns, but it is a symbolic executor
-- Echidna: assertion failures only, plus custom properties the user writes. ILF: no integer bugs
-- A ✓ in the bug columns means "has an oracle for this class", not "detects it equally well"
-
-**Q&A backup**
-- Mythril "partial": prints only bug-triggering cases, not ones that increase coverage (note b).
-- sFuzz: an older version did produce replayable cases (note d).
-- Bytecode column (left out of the slide): all of these work on bytecode except Echidna, so they can test contracts with unpublished source.
-- SMARTIAN's full row is partly built in: the 13 classes come from what other tools detect, and SMARTIAN was then built to cover them.
-- ILF comes close: replayable, public, 7 classes. It misses on the benchmark and on integer bugs.
-
-**Source:** Table II and §II-C (p.3); fuzzer claim and Echidna: §I (p.1)
-
-**Time:** 1.5 min
-
----
-
-## Slide 5
+## Slide 8
 
 **Title:** SMARTIAN checks for 13 kinds of bug
 
-**On-slide content:** One table.
-
-| Class | In one line |
-|---|---|
-| **RE** Reentrancy | Called again before the first call has finished updating |
-| **IB** Integer bug | A number wraps past its limit |
-| **ME** Mishandled exception | A failed call goes unnoticed |
-| **BD** Block state dependency | Block time or number decides an ether transfer |
-| Also covered | AF, AW, CH, EL, MS, SC, TO; optional: FE, RV |
-
-**Visual:** The table above, condensed from Table I (PDF p.2, right column). Highlight the first four rows: these are the classes in the paper's known-bug benchmarks.
+**On the slide:** Big 13; beside it the 13 IDs and full names from Table I, all equal.
 
 **Speaker notes**
-- RE: the callee's code runs before the caller has updated its records, so funds can be withdrawn twice. This is The DAO bug
-- IB: like an odometer rolling over; the check sees a wrong number and is fooled
-- ME: a failed send or call only returns "false"; if nobody checks, the contract carries on as if it had worked
-- BD: a transfer depends on block data, which is predictable and partly under the block producer's control
-- How chosen: every class existing fuzzers handle, plus others detectable without excessive false positives; related ones merged
-- Bridge: "But these are not the hardest problem." Paper: "…there is a critical technical challenge…"
+- SMARTIAN is the authors' own grey-box fuzzer for smart contracts
+- Grey-box: it sees some of what happens inside, such as which code ran
+- No need to read the list. One to point at: RE, reentrancy, is the bug from The DAO
+- FE and RV are optional
+
+**Q&A backup**
+- RE: the callee's code runs before the caller has updated its records, so funds can be withdrawn twice.
+- IB: a number wraps past its limit, like an odometer rolling over; the check sees a wrong number.
+- ME: a failed send or call only returns "false"; if nobody checks, the contract carries on as if it had worked.
+- BD: an ether transfer depends on block data, which is predictable and partly under the block producer's control.
+- How chosen: every class existing fuzzers handle, plus others detectable without excessive false positives; related ones merged.
+- Merged: timestamp + block number → BD; gasless send → ME (p.3).
+- IB today: the paper compiled with solc 0.4.25 (p.7). Since Solidity 0.8, overflow is checked automatically [not in paper].
+- BD today: the paper predates the Merge. Block times now follow 12-second slots, so shifting the time is much harder, but the values are still predictable [not in paper].
+
+**Source:** Table I and §II-B (p.2-3)
+
+**Time:** 0.5 min
 
 **Lookup for the other nine** (reference, not for the slide)
 
@@ -306,67 +243,53 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 | FE | Freezing ether (optional) | Ether can enter but never leave; a liveness property, hard to show by testing |
 | RV | Requirement violation (optional) | A `require` check fails; debatable whether that is a bug |
 
-**Q&A backup**
-- Merged: timestamp + block number → BD; gasless send → ME (p.3).
-- IB today: the paper compiled with solc 0.4.25 (p.7). Since Solidity 0.8, overflow is checked automatically [not in paper].
-- BD today: the paper predates the Merge. Block times now follow 12-second slots, so shifting the time is much harder, but the values are still predictable [not in paper].
-
-**Source:** Table I and §II-B (p.2–3); known-bug benchmarks B1 (IB) and B2 (BD, ME, RE): §V-A3 (p.8); bridge quote: §I (p.1, right column)
-
-**Time:** 1 min
-
 ---
 
 # Act 2: Problem formulation
 
-## Slide 6
+## Slide 9
 
-**Title:** Storage carries over between transactions
+**Title:** Same transactions, different order, different result
 
-**On-slide content**
-- Storage stays; memory and stack do not
-- Each transaction reads what earlier ones wrote
-- A slot holds only its latest value; a reverted transaction changes nothing [not in paper]
-- Same transactions, different order, different result
-
-**Visual:** Own diagram, two parts.
-- Fig 1's storage as numbered slots: 0 owner, 1 stateA, 2 stateB, 3 CONST [not in paper: inferred from Solidity's storage layout]
-- Two routes from a balance of 10 [not in paper]:
-  - Route A: +2 → 12, then −12 → **0**
-  - Route B: −12 fails (only 10 available), then +2 → **12**
+**On the slide:** Row A: 10, deposit 2, 12, withdraw 12, 0. Row B: 10, withdraw 12 fails, 10, deposit 2, 12. Line: The balance is kept in storage. Each transaction reads what the last one left.
 
 **Speaker notes**
-- Storage is the contract's notebook; memory and stack are scrap paper, thrown away after each run
-- Writing to a slot replaces the old value; the contract keeps no history of it
-- Walk the two routes: same two steps, order swapped, 0 versus 12
-- The deployer's address is typically saved in storage at the start; that is how a contract knows its owner
-- So for a contract, the order of the input is part of the input
+- Link from the bug classes slide: supporting many bug types is not enough; there is a harder problem
+- A simple program takes one input; a contract is tested with a sequence of transactions, and it keeps its state between them
+- So the order matters
+- Row A: 10, deposit 2, withdraw 12, both work, ends at 0
+- Row B: withdraw 12 first, fails because there is only 10; then deposit 2, ends at 12
+- A good fuzzer has to find the right order. Existing fuzzers struggle, for two reasons:
+  1. Finding the right order is mostly guesswork
+  2. Even when they hit the right order, they may not recognise it, and throw it away
+- Link to Fig 1: "Let me show you with the example from the paper."
 
 **Q&A backup**
+- Storage is the contract's notebook; memory and stack are scrap paper, thrown away after each run.
+- A reverted transaction changes nothing in storage, but still costs gas [not in paper].
+- The sequences run on a local EVM emulator (Nethermind), not on the real network (p.7).
+- What a fuzzer can change: the arguments and the sender inside one transaction, and the order of the sequence (§IV-C1, p.6, Gao's part).
 - "Replaces, not adds": in +2, the contract reads 10, computes 12, then writes 12 over it.
-- CONST takes a slot because Fig 1 does not declare it with the keyword `constant` [not in paper].
-- A reverted transaction still costs gas [not in paper].
 
-**Source:** §II-A (p.2); variables from Fig 1 (p.3)
+**Source:** Concept: paper §I and §II-A (PDF p.1-2). The balance example is ours.
 
 **Time:** 1 min
 
 ---
 
-## Slide 7
+## Slide 10
 
 **Title:** To trigger this bug, call f, then g, then h
 
-**On-slide content:** One figure. Caption: "The bug fires with, for example, [f(33) from the deployer, g(72), h()]."
+**On the slide:** Fig 1 code, retyped with the paper's line numbers; lines 12, 15, 16, 20 marked. Beside it f(33), g(72), h().
 
-**Visual:** Fig 1, PDF p.3, right column. Retype the code rather than cropping it, and **keep the original line numbers**: Gao's part and the paper refer to lines 12, 15, 16 and 20. Mark those lines.
-
-**Speaker notes** (line by line)
+**Speaker notes**
 - **Lines 3–6:** four values in storage: owner, stateA, stateB, and CONST, which is 32
 - **Lines 8–10, constructor:** runs once, at deployment. `msg.sender` is whoever sends the transaction, so the deployer is saved as owner
 - **Lines 11–13, f(x):** if the sender is the owner, write x into stateA. Anyone else: nothing happens
 - **Lines 14–18, g(y):** `%` means remainder. If stateA divided by 32 leaves 1, write y − 10 into stateB. 33 works: 32 + 1
 - **Lines 19–21, h():** if stateB is 62, the bug fires. 72 − 10 = 62, so g needs 72
+- f writes stateA and g reads it; g writes stateB and h reads it. That is why the order matters
 - **The point:** the values are findable. Line 15 is a 1-in-32 chance; line 20 is harder, but known techniques solve it. The order is the problem
 
 **Q&A backup**
@@ -375,37 +298,26 @@ Caption: "Selected from the 23 tools in Table II; ticks are the authors' own ass
 - `bug()` stands for any harmful action; the code is a teaching example [not in paper].
 - `function C()` is the old way to write a constructor; newer Solidity uses the word `constructor` [not in paper].
 
-**Source:** Fig 1 (p.3, right column); §III-A (p.3 right column – p.4 left column)
+**Source:** Fig 1 (p.3, right column); §III-A (p.3 right column - p.4 left column)
 
 **Time:** 1.5 min
 
 ---
 
-## Slide 8
+## Slide 11
 
 **Title:** Coverage gives S_A and S_B the same score
 
-**On-slide content:** One table, with one line above and one below.
-
-Above, the objection: *"Just shuffle the transaction order randomly."*
-
-| | S_A = [f(33), g(0), h()] | S_B = [f(33), h(), g(0)] |
-|---|---|---|
-| Branches reached | f-true, g-true, h-false | f-true, g-true, h-false |
-| Does h see what g wrote? | **Yes** | **No** |
-| Can changing arguments reach the bug? | **Yes:** g(0) → g(72) | **No** |
-
-Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown away."
-
-**Visual:** The table above (own layout; the two sequences are from p.4). Optional: an arrow from g to h in S_A for "written, then read", and no arrow in S_B.
+**On the slide:** S_A = f(33), g(0), h() and S_B = f(33), h(), g(0). Same coverage.
 
 **Speaker notes**
-- Start with a bad seed: [f, h, g]. h runs before g has written anything, so no arguments can help
-- Objection: then shuffle the order. Fair, and existing fuzzers do
-- Reply: the right order may turn up, but the fuzzer cannot recognise it
-- Compare the rows: identical branches, so S_A looks like nothing new
-- Yet S_A is one change away from the bug. This is the "keep what reaches new code" rule failing
-- Coverage records which branches were reached. It does not record their order, or whether h read g's value
+- S_A: f, g, h. S_B: f, h, g. In S_B, h runs before g has written anything, so no arguments can help
+- Objection: then just shuffle the order. Existing fuzzers do: most use a random order, one (ILF) uses machine learning
+- The paper calls this "prone to potential failure"
+- And when the right order does turn up, the fuzzer cannot recognise it
+- Both sequences reach the same code, so the "New code?" check from the loop says no, and S_A is thrown away
+- Yet S_A is one change away from the bug: g(0) to g(72)
+- Coverage shows which code ran. It does not show the order, or whether h read what g wrote
 
 **Q&A backup**
 - Swapping h and g in S_B gives S_A. But S_A is then discarded for adding no coverage, so the fuzzer cannot build on it.
@@ -414,37 +326,31 @@ Below, the reply: "Same coverage. If S_B is already in the pool, S_A is thrown a
 - Data-flow feedback is also only a proxy for "close to a bug", just a finer one than branch coverage.
 - For Gao: the paper reuses S_A in §III-B under the name **S₁** (p.4, right column).
 
-**Source:** §III-A (p.4, left column); the general point is also in §I (p.1, right column)
+**Source:** §III-A (p.4, left column); random order and machine learning: §I (p.1, right column)
 
 **Time:** 1.5 min
 
 ---
 
-## Slide 9
+## Slide 12
 
 **Title:** Three fuzzers ran for an hour each and missed it
 
-**On-slide content**
-- Fig 1 bug, one hour each: Echidna ✗, ILF ✗, sFuzz ✗
-- SMARTIAN: found within a few seconds
-- Given a stateful contract, a fuzzer must:
-  1. **Generate** sequences in the right order, with the right sender
-  2. **Recognise** which ones are worth keeping, which code coverage alone cannot do
-
-**Visual:** A small result strip for the four fuzzers, then the two-part problem statement. The statement is our wording [not in paper as a formal statement].
+**On the slide:** Echidna, ILF, sFuzz: 60 min, not found. SMARTIAN: found in seconds. Generate the right order / Recognise that it matters.
 
 **Speaker notes**
-- Three public fuzzers, one hour each, on a 22-line contract: none found it
-- Seven earlier fuzzers are listed in Table II; the authors tried three of them here
+- Three public fuzzers, one hour each, on a 22-line contract: none found the bug
 - SMARTIAN: a few seconds
-- Two separate problems: making the right sequence, and knowing it is right
-- Handoff: "Gao will show how SMARTIAN does both, with static analysis and data-flow feedback."
+- Two separate problems:
+- Generate the right order: SMARTIAN uses static analysis, reading the contract before fuzzing starts
+- Recognise that it matters: SMARTIAN uses data-flow feedback during fuzzing, watching who reads what was written
+- Handoff: "Gao will show how SMARTIAN does both."
 
 **Q&A backup**
 - Authors' own toy example: it shows the problem exists, not how common it is.
 - Useful follow-up from §III-B4 (p.5, Gao's section): with its analyses switched off, SMARTIAN also failed on Fig 1 after one hour.
 
-**Source:** §III-A, "Preliminary experiments" (p.4, left column); sender point: §II-A (p.2)
+**Source:** §III-A, "Preliminary experiments" (p.4, left column); the two-part statement is our wording; the two answers: §III-B (p.4-5)
 
 **Time:** 0.5 min
 

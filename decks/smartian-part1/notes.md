@@ -7,7 +7,7 @@
 - **Format:** PowerPoint (.pptx).
 - **Speaker:** philosophy background, no programming. Short bullet notes only; no script allowed.
 - **Style:** Raw Grid, original colours (user, 2026-12-28). Every box has the hard shadow. Few words on slides; detail lives in the speaker notes.
-- **Status:** draft 1 of the deck: `smartian-part1.pptx`, built by `build.py` from `smartian_part1_outline.md` (titles and notes are read from it). 11 slides + 7 hidden parts pages for teammates. Rebuilding overwrites hand edits: once anyone edits the .pptx, change the .pptx directly.
+- **Status (2027-01-01):** draft 3 built from change list 2: cover + 11 slides + 9 hidden parts pages + backup page (Table II). `build.py` reads titles and notes from `smartian_part1_outline.md` (slide numbers = page numbers). The file in this public repo has no backup page; the user got the full file (`build.py --table2 <crop of PDF p.3>`). Rebuilding overwrites hand edits: once anyone edits the .pptx, change the .pptx directly.
 
 ## Decisions
 - Slide order fixed by the user. Q&A stays as notes, no slide.
@@ -40,7 +40,7 @@ The user is still adding suggestions.
 ROUND 1 (before): design 6, clarity 7, idea 6, content 8, overall 6.5. 74 shadowed boxes on 11 slides.
 ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, columns, table, number+list, step lines, code split, two rows, bars+field. No repeats in a row. 12 shadowed boxes, all transactions.
 
-## Change list 2 (user is still adding; DO NOT build until they say go; numbers = page numbers in the .pptx)
+## Change list 2 (ALL BUILT 2027-01-01 in draft 3; kept as a record; numbers = page numbers of draft 2; draft pictures and the separate slide scripts are in the git history)
 1. Page 10 (Fig 1 code): go back to the original draft 1 style: code in a white box with the hard shadow, not the black half page. The old version is `fig1()` in `build.py` at commit 6218a48.
 2. Page 2 (The DAO): stress $70M as well as 3.6M. 3.6M is a bit too big now; shrink it so both big numbers fit. Bottom-left text must change, since it currently says "worth $70M in 2016".
    Layout confirmed by the user (reentrancy bottom-left): two equal numbers side by side, about 150 pt (now 290), split by the vertical line. Small label under each: "ether stolen" / "value in 2016". Bottom-left becomes "reentrancy / called again midway" (same words as page 8); bottom-right "no patch" stays.
@@ -119,3 +119,9 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
 Working rule from the user (2027-01-01): when they ask whether Claude has understood, FIRST say back what they mean and wait; do not act yet.
 
 FINAL so far (new page numbers): 6 problem statement (content and icons decided, picture not formally approved), 7 bar chart, 9 order slide. Backup page at the very end: full Table II.
+
+## After draft 3
+- Page 4 quote checked against the original PDF: word for word.
+- Small choices made while building: big numbers on page 2 at 126 pt (150 did not fit), lead-in of the quote in dark grey so a projector shows it.
+- REHEARSAL REMINDER (item 11): does the user get stuck at 151 -> 152 on page 5? If so, bring the toy-example page back (commit f9dabe9 + item 10).
+- When the team decks are merged, move the backup page to the very end.

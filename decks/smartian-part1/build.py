@@ -1,116 +1,121 @@
-"""Builds smartian-part1.pptx: cover, 11 slides, hidden parts pages.
-Idea: only a transaction (f, g, h) is a box with a shadow. Everything else is type, lines, dots or colour fields. Speaker notes come from the outline."""
-import pathlib, re, sys
+"""Builds smartian-part1.pptx: cover, 11 slides, hidden parts pages, backup page.
+Only real things are boxes with a shadow: transactions (plain), stored values (green strip), the code. Everything else is type, lines, dots or colour fields.
+Titles and speaker notes come from the outline; slide numbers there = page numbers here.
+--show-parts      parts pages not hidden (for the preview)
+--table2 PNG      adds the backup page: Table II cropped from PDF p.3. The crop is not kept in this public repo.
+--out PPTX        save somewhere else"""
+import argparse, pathlib, re, sys
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE.parents[1] / 'templates/rawgrid/kit'))
 from rawgrid_pptx import *
-HIDE = '--show-parts' not in sys.argv
-OUT = HERE / 'smartian-part1.pptx' if HIDE else pathlib.Path(sys.argv[-1])
+ap = argparse.ArgumentParser(); ap.add_argument('--show-parts', action='store_true'); ap.add_argument('--table2'); ap.add_argument('--out', default=str(HERE / 'smartian-part1.pptx')); args = ap.parse_args()
+HIDE, OUT = not args.show_parts, args.out
 md = (HERE / 'smartian_part1_outline.md').read_text()
 prs = new_deck()
 
-def S(key):
+def S(key, title=True):
     sec = re.search(rf'^## Slide {key}\b.*?(?=^## Slide |^# )', md, re.S | re.M).group(0)
-    title = re.search(r'\*\*Title:\*\* (.+)', sec).group(1)
+    head = re.search(r'\*\*Title:\*\* (.+)', sec).group(1)
     n = re.search(r'\*\*Speaker notes\*\*[^\n]*\n(.*?)\n\n', sec, re.S).group(1)
     src = re.search(r'\*\*Source:\*\* (.+)', sec).group(1)
     clean = lambda t: re.sub(r'[*`]', '', t)
-    return slide(prs, title, clean(n) + '\n\nSource: ' + clean(src))
-def source(s, t, x=48, color='muted'): text(s, x - 6, 682, 400, 26, 'Choi et al. 2021, ' + t, 11, color, name='Source')
+    return slide(prs, head if title else None, clean(n) + '\n\nSource: ' + clean(src))
+def source(s, t, x=48, color='muted'): text(s, x - 6, 682, 700, 26, t, 11, color, name='Source')
 big = lambda s, x, y, w, h, t, size, **k: text(s, x, y, w, h, t, size, font=TITLE, **k)
 
-# cover
+# 1: cover
 s = slide(prs, notes='- Who we are, in speaking order: Chang Chun-Wei, Gao JianLin, Liu XinYu\n- The paper: SMARTIAN, Choi et al., ASE 2021'); background(s, 'green')
 for sh in list(s.shapes): sh._element.getparent().remove(sh._element)
-big(s, 36, 120, 1244, 250, 'SMARTIAN', 148, name='Title')
-text(s, 42, 372, 1130, 100, 'Enhancing Smart Contract Fuzzing with Static and Dynamic Data-Flow Analyses', 28, name='Subtitle')
+big(s, 36, 136, 1244, 250, 'SMARTIAN', 148, name='Title')
+text(s, 42, 372, 1220, 50, 'Enhancing Smart Contract Fuzzing with Static and Dynamic Data-Flow Analyses', 21, name='Subtitle')
 rule(s, 0, 560, 1280, 560)
 for i, n in enumerate(('Chang Chun-Wei', 'Gao JianLin', 'Liu XinYu')):
     if i: rule(s, i * 427, 560, i * 427, 720)
     big(s, i * 427 + 42, 590, 375, 100, n, 24, name=f'Presenter {i+1}')
 
-# 1: one number owns the page
-s = S('1'); background(s, 'pink')
-big(s, 36, 130, 1210, 380, '3.6M', 290, name='Big number')
-rule(s, 0, 540, 1280, 540); rule(s, 640, 540, 640, 720)
-for x, a, b in ((48, 'ether stolen', 'worth $70M in 2016'), (688, 'no patch', 'after a contract is deployed')):
-    big(s, x - 6, 566, 540, 60, a, 34); text(s, x - 6, 624, 540, 44, b, 20)
-source(s, '§I', color='ink')
+# 2: two numbers of equal weight
+s = S(2); background(s, 'pink'); rule(s, 640, 100, 640, 720); rule(s, 0, 540, 1280, 540)
+for x, n, l, a, b in ((0, '3.6M', 'ether stolen', 'reentrancy', 'called again midway'), (640, '$70M', 'value in 2016', 'no patch', 'after a contract is deployed')):
+    big(s, x + 10, 170, 620, 230, n, 126, align='c', name=f'Big number {n}'); text(s, x + 10, 402, 620, 50, l, 24, align='c')
+    big(s, x + 42, 566, 540, 60, a, 34); text(s, x + 42, 624, 540, 44, b, 20)
+source(s, 'Choi et al. 2021, §I', color='ink')
 
-# 2a: a real loop
-s = S('2a'); cx, cy, R = 466, 412, 218
+# 3: two steps down
+s = S(3, False); big(s, 42, 226, 900, 130, 'What is fuzzing', 64, name='Line 1'); big(s, 372, 366, 890, 130, 'and why it matters', 64, name='Line 2')
+
+# 4: definition
+s = S(4, False)
+quote(s, 96, 150, 1088, 330, [('Fuzzing refers to a process of ', 'muted'), ('repeatedly running a program with generated inputs', 'ink'), (' …', 'muted')],
+      'Manès et al., “The Art, Science, and Engineering of Fuzzing: A Survey”, IEEE TSE 2019', 46)
+
+# 5: a real loop
+s = S(5); cx, cy, R = 466, 412, 218
 for a, b in ((201, 244), (296, 349), (11, 60), (120, 159)): arc(s, cx, cy, R, a, b)
 big(s, cx - 100, cy - R - 28, 200, 56, 'Mutate', 26, align='c'); big(s, cx + R - 90, cy - 28, 190, 56, 'Execute', 26, align='c'); big(s, cx - 110, cy + R - 28, 220, 56, 'New code?', 26, align='c')
 L = [dot(s, cx - R + dx, cy + dy, 40, c, name='Seed') for dx, dy, c in ((-44, 22, 'green'), (0, 22, 'green'), (44, 22, 'green'), (-22, -16, 'green'), (22, -16, 'green'), (0, -54, 'pink'))]
 group(s, L, 'Seeds'); big(s, 42, cy - 4, 140, 50, 'Seeds', 26)
-text(s, cx - 120, cy - 30, 240, 60, 'one hour', 22, 'muted', align='c')
+text(s, cx - 150, cy - 30, 300, 60, 'repeat for one hour', 19, 'muted', align='c')
 text(s, 100, cy + 160, 180, 40, 'yes, keep it', 20, align='r')
 free_arrow(s, 776, cy, 866, cy); big(s, 872, cy - 28, 110, 56, 'Bug?', 26); free_arrow(s, 986, cy, 1088, cy); text(s, 992, cy - 44, 84, 36, 'yes', 18, align='c'); big(s, 1100, cy - 28, 150, 56, 'Report', 26)
 free_arrow(s, 586, cy + R, 740, cy + R); text(s, 616, cy + R - 44, 90, 36, 'no', 18, align='c'); text(s, 752, cy + R - 24, 160, 48, 'discard', 22, 'muted')
+small = lambda x, y, w, t, **k: text(s, x, y, w, 34, t, 17, 'muted', **k)
+small(646, 236, 130, 'test case'); small(872, cy + 24, 130, 'bug oracle'); small(cx - 90, cy + R + 22, 180, 'coverage', align='c'); small(100, cy - 74, 120, 'picked', align='r')
 
-# 2b: four runs, each new one gets further
-s = S('2b'); g1, g2, end = 480, 830, 1160
-for x, t in ((g1, 'over 100?'), (g2, 'even?')): rule(s, x, 190, x, 690, 6, name='Gate'); big(s, x - 130, 126, 260, 56, t, 24, align='c')
-big(s, end - 100, 126, 200, 56, 'bug', 24, align='c')
-for i, (n, stop, t) in enumerate((('0', g1, 'keep'), ('5', g1, 'nothing new, discard'), ('151', g2, 'keep'), ('152', end, ''))):
-    y = 250 + i * 122; last = i == 3
-    big(s, 42, y - 44, 180, 88, n, 44, color='muted' if i == 1 else 'ink')
-    rule(s, 220, y, stop - (0 if last else 26), y, 4, 'mid' if i == 1 else 'ink', name=f'Run {i+1}')
-    if last: dot(s, end, y, 76, 'pink', name='Bug found')
-    else: dot(s, stop - 26, y, 20, 'mid' if i == 1 else 'ink', name='Stops here'); text(s, stop + 18, y - 26, 300, 52, t, 20, 'muted' if i == 1 else 'ink')
-
-# 2c: boxes appear for the first time, as transactions
-s = S('2c')
-cs = [tx_card(s, 48 + i * 278, 160, f, w, w=222, h=280) for i, (f, w) in enumerate((('f(33)', 'deployer'), ('g(72)', 'any user'), ('h()', 'any user')))]
-arrow(s, cs[0].frame, cs[1].frame); arrow(s, cs[1].frame, cs[2].frame)
-free_arrow(s, 48, 540, 826, 540, both=True, name='Order arrow'); text(s, 187, 556, 500, 44, 'swap, insert, remove', 20, 'muted', align='c')
-rule(s, 890, 100, 890, 720); text(s, 924, 130, 310, 44, 'What can change', 20, 'muted')
-for y, t in ((206, 'Arguments'), (296, 'Sender')): big(s, 924, y, 320, 70, t, 32)
-field(s, 892, 494, 388, 92, 'pink'); big(s, 924, 505, 320, 70, 'Order', 32)
-
-# 3: three open columns
-s = S('3')
-for i, (t, sub, ic) in enumerate((('Replayable', 'anyone can rerun it', 'evidence'), ('Public', 'tool and data', 'globe'), ('Broad', 'many kinds of bug', 'shield'))):
+# 6: three open columns
+s = S(6)
+for i, (t, sub, ic) in enumerate((('Replayable', 'Can anyone reproduce the bug?', icon_replay), ('Public', 'Can anyone get the tool and data?', None), ('Broad', 'Can it find many kinds of bugs?', icon_lens))):
     x = i * 427
     if i: rule(s, x, 100, x, 720)
-    icon(s, ic, x + 48, 170, 170, line=4); big(s, x + 42, 470, 380, 76, t, 38); text(s, x + 42, 548, 370, 48, sub, 22, 'muted')
+    if ic: ic(s, x + 48, 180, 170)
+    else: icon(s, 'globe', x + 48, 180, 170, line=4)
+    big(s, x + 42, 450, 380, 76, t, 38); text(s, x + 42, 530, 382, 48, sub, 16)
+source(s, 'Choi et al. 2021, §I')
 
-# 4: rules only
-s = S('4')
-rows = [['', '', 'Replayable', 'Public tool', 'Public data', 'Bug kinds (of 13)', ''],
-        ['Manticore', 'symbolic', 1, 1, 1, 9], ['Mythril', 'symbolic', 2, 1, 0, 11], ['Echidna', 'fuzzer', 1, 1, 1, 1], ['ILF', 'fuzzer', 1, 1, 0, 7], ['sFuzz', 'fuzzer', 0, 1, 0, 6], ['SMARTIAN', 'fuzzer', 1, 1, 1, 13]]
-cw = [210, 150, 145, 145, 145, 320, 69]; rh = 78; X, Y = 48, 116
-table(s, X, Y, sum(cw), rh, [rows[0]] + [[r[0], r[1], 'partly' if r[2] == 2 else '', '', '', '', str(r[5])] for r in rows[1:]], cw, 20, hi=6, plain=True)
-for i, r in enumerate(rows[1:]):
-    yy = Y + rh * (i + 1.5)
-    for j in (2, 3, 4):
-        if r[j] != 2: mark(s, X + sum(cw[:j]) + 42, yy, r[j], 26)
-    meter(s, X + sum(cw[:5]) + 14, yy - 9, r[5], cw=18, dot=True)
-source(s, 'Table II (6 of 24 tools)')
+# 7: black = filled (tools that do it), light grey = empty (the rest of the 23)
+s = S(7)
+X, U = 400, 36; H = 116
+for i, (t, n) in enumerate((('Replayable', 3), ('Public', 7), ('Broad', 7))):
+    y = 206 + i * 178
+    text(s, 42, y - 50, 350, 100, t, 38, font=TITLE)
+    field(s, X, y - H / 2, 23 * U, H, 'grey', f'Out of 23: {t}'); field(s, X, y - H / 2, n * U, H, 'ink', f'Bar {t}')
+    c = text(s, X + n * U + 14, y - 62, 420, 124, str(n), 66, font=TITLE, name=f'Count {t}')
+    runs(c.text_frame.paragraphs[0], ' out of 23', 26, 'ink', TITLE)
+source(s, 'Counted from Choi et al. 2021, Table II. SMARTIAN not included.')
 
-# 5: the number, then a plain list
-s = S('5'); field(s, 0, 102, 470, 618, 'green'); rule(s, 470, 100, 470, 720)
-big(s, 0, 200, 470, 400, '13', 250, align='c', name='Big number')
-for i, (t, d) in enumerate((('Reentrancy', 'called again midway'), ('Integer bug', 'number wraps around'), ('Mishandled exception', 'failed call ignored'), ('Block state dependency', 'time decides a payment'))):
-    y = 118 + i * 84
-    big(s, 504, y, 440, 70, t, 24); text(s, 944, y, 288, 70, d, 18, 'muted', align='r'); rule(s, 510, y + 77, 1232, y + 77)
-for i, c in enumerate((('Assertion failure', 'Arbitrary write', 'Control-flow hijack'), ('Ether leak', 'Multiple send', 'Suicidal contract'), ('tx.origin use', 'Freezing ether*', 'Requirement violation*'))):
-    b = s.shapes.add_textbox(px(504 + i * 240), px(482), px(256), px(150)); b.name = f'List {i+1}'
-    fill_text(b.text_frame, [(t, 17, 'ink', BODY, False) for t in c], 'l', 't')
-    for p in b.text_frame.paragraphs: p.space_after = Pt(9)
-source(s, 'Table I. * optional', 510)
+# 8: the number, then all 13 alike
+s = S(8); field(s, 0, 102, 470, 618, 'green'); rule(s, 470, 100, 470, 720); big(s, 0, 240, 470, 300, '13', 220, align='c', name='Big number')
+KINDS = (('AF', 'Assertion failure'), ('AW', 'Arbitrary write'), ('BD', 'Block state dependency'), ('CH', 'Control-flow hijack'), ('EL', 'Ether leak'), ('FE', 'Freezing ether*'), ('IB', 'Integer bug'),
+         ('ME', 'Mishandled exception'), ('MS', 'Multiple send'), ('RE', 'Reentrancy'), ('RV', 'Requirement violation*'), ('SC', 'Suicidal contract'), ('TO', 'Transaction origin use'))
+for i, (a, n) in enumerate(KINDS):
+    x, y = 512 + (i // 7) * 372, 122 + (i % 7) * 78
+    big(s, x - 6, y, 64, 70, a, 20); text(s, x + 54, y, 306, 70, n, 17)
+    if i not in (6, 12): rule(s, x, y + 74, x + 346, y + 74, 1)
+source(s, 'Choi et al. 2021, Table I.  * optional', 512)
 
-# 6: the balance as a line
-s = S('6'); rule(s, 640, 100, 640, 720); yv = lambda v: 610 - v * 21
-for k, (t, v, ops) in enumerate((('+2, then −12', (10, 12, 0), ('+2', '−12')), ('−12, then +2', (10, 10, 12), ('−12 fails', '+2')))):
-    x0 = k * 640 + 48; big(s, x0 - 6, 126, 540, 60, t, 30); rule(s, x0, 610, x0 + 544, 610, 1, 'muted', name='Zero line')
-    xs = [x0, x0 + 170, x0 + 340, x0 + 544]
-    path(s, [(xs[0], yv(v[0])), (xs[1], yv(v[0])), (xs[1], yv(v[1])), (xs[2], yv(v[1])), (xs[2], yv(v[2])), (xs[3], yv(v[2]))], 6, 'Balance')
-    text(s, x0, yv(v[0]) - 54, 80, 46, '10', 24, bold=True)
-    for j, o in enumerate(ops): text(s, xs[j + 1] + 6, 624, 170, 44, o, 20, 'muted')
-    text(s, x0, 624, 120, 44, 'start', 20, 'muted')
-    dot(s, xs[3], yv(v[2]), 22, 'pink'); big(s, xs[3] - 210, yv(v[2]) - 132, 216, 116, str(v[2]), 66, align='r', name='Result')
+# 9: balances are stored values, deposits and withdrawals happen between them
+s = S(9)
+field(s, 960, 102, 320, 446, 'pink', 'Final balances')
+def slot(x, cy, n, w=150, h=128, head=40, size=40, hs=16):
+    """Storage slot: green name strip, value below. The balance is what the contract stores."""
+    f = box(s, x, cy - h / 2, w, h, name='Slot frame')
+    g = group(s, [f, box(s, x, cy - h / 2, w, head, 'balance', 'green', hs, shadow=0, name='Slot name'),
+                  box(s, x, cy - h / 2 + head, w, h - head, n, 'paper', size, shadow=0, name='Slot value')], f'Balance {n}')
+    g.frame = f; return g
+for cy, a, mid, b, end in ((218, 'deposit 2', '12', 'withdraw 12', '0'), (432, 'withdraw 12', '10', 'deposit 2', '12')):
+    k = [slot(48, cy, '10'), slot(500, cy, mid), slot(1000, cy, end, 236, 176, 46, 80, 18)]
+    for n, (l, x1, x2) in enumerate(((a, 198, 500), (b, 650, 960))):
+        c = (x1 + x2) / 2; fail = cy > 300 and n == 0
+        arrow(s, k[n].frame, k[n + 1].frame)
+        text(s, c - 145, cy - 74, 290, 48, l, 25, font=TITLE, align='c', name=f'Transaction {l}')
+        if l == 'withdraw 12':
+            dot(s, c, cy, 46, 'pink' if fail else 'paper', name='Result')
+            if fail: [rule(s, c - 9, cy - 9 * d, c + 9, cy + 9 * d, 3.25, name='Cross') for d in (1, -1)]
+            else: mark(s, c, cy, 1, 22)
+        if fail: text(s, c - 100, cy + 26, 200, 40, 'only 10', 20, align='c', name='Why it fails')
+rule(s, 0, 548, 1280, 548)
+text(s, 42, 576, 1190, 80, 'The balance is kept in storage. Each transaction reads what the last one left.', 23)
+source(s, 'Our own example')
 
-# 7: code on black, transactions beside it
+# 10: the paper's code, transactions beside it
 code = '''contract C {
   // State variables in the storage.
   address owner = 0;
@@ -133,21 +138,18 @@ code = '''contract C {
     if (stateB == 62) { bug(); }
   }
 }'''.split('\n')
-def fig1(s, x, y, w, h, size=16, pad=48):
-    b = field(s, x, y, w, h, 'ink', 'Fig 1 code'); fill_text(b.text_frame, [('', size, 'paper', MONO, False)], 'l', 'm', pad); tf = b.text_frame
-    for i, l in enumerate(code, 1):
-        p = tf.paragraphs[0] if i == 1 else tf.add_paragraph(); p.alignment = PP_ALIGN.LEFT; hot = i in (12, 15, 16, 20)
-        runs(p, f'{i:>2}  ' + ' ' * (len(l) - len(l.lstrip())), size, 'mid', MONO)
-        if l.strip():
-            runs(p, l.strip(), size, 'ink' if hot else 'paper', MONO, hot)
-            if hot: p.runs[-1].font.color._xFill.addnext(parse_xml(f'<a:highlight {NS}><a:srgbClr val="F2D4CF"/></a:highlight>'))
-    return b
-s = S('7'); fig1(s, 0, 101, 800, 619)
-k = [box(s, 870, y, 330, 136, t, 'pink' if t == 'h()' else 'paper', 34, sub, 18, name=f'Transaction {t}') for y, t, sub in ((136, 'f(33)', 'sent by the deployer'), (330, 'g(72)', '72 − 10 = 62'), (524, 'h()', 'bug'))]
-arrow(s, k[0], k[1], 'bt'); arrow(s, k[1], k[2], 'bt'); source(s, 'Fig. 1', 876)
+s = S(10); b = box(s, 48, 124, 700, 540, name='Fig 1 code'); tf = b.text_frame; tf.margin_left = px(16)
+for i, l in enumerate(code, 1):
+    p = tf.paragraphs[0] if i == 1 else tf.add_paragraph(); p.alignment = PP_ALIGN.LEFT; hot = i in (12, 15, 16, 20)
+    runs(p, f'{i:>2}  ' + ' ' * (len(l) - len(l.lstrip())), 14, 'muted', MONO)
+    if l.strip():
+        runs(p, l.strip(), 14, 'ink', MONO, hot)
+        if hot: p.runs[-1].font.color._xFill.addnext(parse_xml(f'<a:highlight {NS}><a:srgbClr val="F2D4CF"/></a:highlight>'))
+k = [box(s, 850, y, 340, 130, t, f, 32, sub, 18, name=f'Transaction {t}') for y, t, f, sub in ((130, 'f(33)', 'paper', 'sent by the deployer'), (325, 'g(72)', 'paper', '72 − 10 = 62'), (520, 'h()', 'pink', 'bug'))]
+arrow(s, k[0], k[1], 'bt'); arrow(s, k[1], k[2], 'bt'); source(s, 'Choi et al. 2021, Fig. 1')
 
-# 8: two sequences, one score
-s = S('8')
+# 11: two sequences, one score
+s = S(11)
 for i, (nm, seq) in enumerate((('S_A', ('f(33)', 'g(0)', 'h()')), ('S_B', ('f(33)', 'h()', 'g(0)')))):
     y = 160 + i * 270
     big(s, 40, y, 90, 130, nm, 40)
@@ -155,10 +157,10 @@ for i, (nm, seq) in enumerate((('S_A', ('f(33)', 'g(0)', 'h()')), ('S_B', ('f(33
     if i == 0: arrow(s, k[1], k[2], name='g writes, h reads')
     text(s, 396, y + 144, 450, 44, 'h reads what g wrote' if i == 0 else 'h reads too early', 20, 'ink' if i == 0 else 'muted', align='c')
 b = s.shapes.add_shape(MSO_SHAPE.RIGHT_BRACKET, px(888), px(160), px(28), px(400)); b._element.remove(b._element.find(qn('p:style'))); b.adjustments[0] = 0; b.fill.background(); b.line.color.theme_color = COL['ink']; b.line.width = Pt(4); b.name = 'Bracket'
-big(s, 944, 280, 310, 150, 'Same coverage', 36); source(s, '§III-A')
+big(s, 944, 280, 310, 150, 'Same coverage', 36); source(s, 'Choi et al. 2021, §III-A')
 
-# 9: an hour against a few seconds
-s = S('9')
+# 12: an hour against a few seconds
+s = S(12)
 for i, n in enumerate(('Echidna', 'ILF', 'sFuzz', 'SMARTIAN')):
     y = 160 + i * 74; last = i == 3; big(s, 42, y - 28, 210, 56, n, 24)
     if last: dot(s, 287, y, 34, 'pink', name='Found')
@@ -167,7 +169,7 @@ for i, n in enumerate(('Echidna', 'ILF', 'sFuzz', 'SMARTIAN')):
 text(s, 880, 406, 126, 34, '60 min', 15, 'muted', align='r')
 field(s, 0, 470, 1280, 250, 'green'); rule(s, 0, 470, 1280, 470); rule(s, 640, 470, 640, 720)
 for x, t, sub in ((48, 'Generate', 'the right order'), (688, 'Recognise', 'that it matters')): big(s, x - 6, 510, 560, 90, t, 46); text(s, x - 6, 598, 560, 50, sub, 24)
-source(s, '§III-A', color='ink')
+source(s, 'Choi et al. 2021, §III-A', color='ink')
 assert len(prs.slides) == 12
 
 # ---- parts to copy (hidden) --------------------------------------------------
@@ -205,6 +207,10 @@ path(s, [(860, 300), (960, 300), (960, 200), (1080, 200), (1080, 260), (1200, 26
 for i, (e, c) in enumerate(((900, 'ink'), (1000, 'mid'), (1150, 'ink'))): rule(s, 380, 420 + i * 46, e, 420 + i * 46, 4, c, name='Run'); dot(s, e, 420 + i * 46, 20, c)
 for i, t in enumerate(('One point', 'Another')): big(s, 374, 560 + i * 76, 400, 60, t, 26); text(s, 860, 560 + i * 76, 372, 60, 'short note', 18, 'muted', align='r'); rule(s, 380, 626 + i * 76, 1232, 626 + i * 76)
 
+s = H('big words and quotes', 'Type only, no box. In a quote, keep the key words black and turn the rest grey.')
+quote(s, 48, 130, 1184, 170, [('Lead-in in grey, ', 'muted'), ('the key words in black', 'ink')], 'Author, “Title”, venue, year', 38)
+big(s, 42, 430, 700, 90, 'First line', 48); big(s, 250, 520, 980, 90, 'and a second step', 48)
+
 s = H('SMARTIAN cards', 'Transaction cards f, g, h look the same on every slide. The lower rows hold the Fig 2 steps and the storage slots for the method part.')
 for i, (f, w) in enumerate((('f(33)', 'deployer'), ('g(72)', 'any user'), ('h()', 'any user'), ('name( )', 'sender'))): tx_card(s, 48 + i * 236, 130, f, w)
 for i, n in enumerate(('S_A', 'S_B', 'S_0')): text(s, 1010, 128 + i * 64, 100, 60, n, 32, font=TITLE)
@@ -230,6 +236,12 @@ for x in (64, 670): box(s, x, 150, 170, 38, 'SAMPLE DATA', 'ink', 13, shadow=4)
 
 s = H('icons', 'Resize with Shift held down. Ungroup an icon to recolour its lines.')
 for i, n in enumerate(('block', 'contract', 'contractsign', 'coin', 'wallet', 'key', 'lock', 'shield', 'evidence', 'fingerprint', 'globe', 'exchange', 'growth', 'laptop', 'bank', 'vault', 'gavel', 'justice', 'compliance', 'privacy', 'regulator', 'study', 'sun', 'plane')):
-    icon(s, n, 80 + (i % 8) * 148, 150 + (i // 8) * 176, 88)
+    icon(s, n, 80 + (i % 8) * 148, 130 + (i // 8) * 142, 88)
+icon_replay(s, 80, 556, 88); icon_lens(s, 228, 556, 88)
+
+# ---- backup, very last page --------------------------------------------------
+if args.table2:
+    s = slide(prs, 'Backup: all 24 tools in Table II', 'Backup for Q&A: 23 existing tools and SMARTIAN. Move this page to the very end of the whole team deck.\n\nSource: Table II (PDF p.3)')
+    s.shapes.add_picture(args.table2, px(36), px(122), width=px(1208)).name = 'Table II (PDF p.3)'; source(s, 'Choi et al. 2021, Table II')
 prs.core_properties.title = 'SMARTIAN: motivation and problem'; prs.core_properties.author = ''
 finish(prs, OUT); print(OUT, len(prs.slides))

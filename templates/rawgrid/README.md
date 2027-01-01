@@ -35,7 +35,7 @@ ink `#0A0A0A` · paper `#FFFFFF` · pink `#F2D4CF` · green `#E5EDD6` · grey ce
 dark text `#333333` · muted `#6B6B6B` · faint lines `#D6D6D2` (on pink `#E2B8B0`, on green `#C9D6B4`).
 One pastel marks "the important one" per slide; shadows are solid black 6px (small 4px), never blurred.
 **Every box has the hard shadow** (user, 2026-12-28), coloured and small ones too. Only cells inside a framed card, table or meter go without.
-**But don't box everything** (user, 2026-12-28: a deck of boxes is tiring to look at). Pick the one kind of thing that earns a box, and draw the rest with the kit's open parts: `field`, `rule`, `dot`, `arc`, `path`, `table(plain=True)`, big type. Use a full colour page on two or three slides.
+**But don't box everything** (user, 2026-12-28: a deck of boxes is tiring to look at). Pick the one kind of thing that earns a box, and draw the rest with the kit's open parts: `field`, `rule`, `dot`, `arc`, `path`, `table(plain=True)`, `quote` (grey lead-in, black key words, source under a rule), big type. Use a full colour page on two or three slides.
 
 ## Components (`kit/rawgrid.py`)
 

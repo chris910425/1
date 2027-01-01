@@ -291,6 +291,41 @@ def path(s, pts, w=5, name='Step line'):
 def background(s, c): s.background.fill.solid(); s.background.fill.fore_color.theme_color = COL[c]
 
 
+def _shp(s, kind, cx, cy, w, h, fill=None, line=4):
+    o = box(s, cx - w / 2, cy - h / 2, w, h, fill=fill or 'paper', shadow=0, line=line * .75, shape=kind, name='Icon part')
+    if not fill: o.fill.background()
+    return o
+
+
+def _thin(s, items, name, z):
+    """Small icons get thinner lines."""
+    for o in items:
+        if z < 120 and o.line.width: o.line.width = int(o.line.width * .62)
+    return group(s, items, name)
+
+
+def icon_replay(s, x, y, z=170):
+    """Play triangle in a circular arrow: run it again."""
+    c, m = x + z / 2, y + z / 2
+    t = _shp(s, MSO_SHAPE.ISOSCELES_TRIANGLE, c + z * .035, m, z * .36, z * .31, 'ink'); t.rotation = 90
+    return _thin(s, [arc(s, c, m, z * .46, 318, 268), t], 'Icon replay', z)
+
+
+def icon_lens(s, x, y, z=170):
+    """Lens with three shapes: finds many kinds."""
+    r = z * .39; c, m = x + r + 3, y + r + 3; u = z / 170
+    L = [rule(s, c + r * .72, m + r * .72, x + z - 4, y + z - 4, 4), _shp(s, MSO_SHAPE.OVAL, c, m, 2 * r, 2 * r, line=5.3)]
+    L += [_shp(s, MSO_SHAPE.OVAL, c, m - 27 * u, 30 * u, 30 * u), _shp(s, MSO_SHAPE.ISOSCELES_TRIANGLE, c - 25 * u, m + 19 * u, 34 * u, 30 * u), _shp(s, MSO_SHAPE.RECTANGLE, c + 25 * u, m + 19 * u, 27 * u, 27 * u)]
+    return _thin(s, L, 'Icon many kinds', z)
+
+
+def quote(s, x, y, w, h, bits, by, size=44):
+    """Large quotation without a box. bits: [(text, colour)], so the key words can be ink and the rest muted. by: the source, under a rule."""
+    b = text(s, x - 6, y, w + 12, h, '', size, name='Quote'); p = b.text_frame.paragraphs[0]; p.line_spacing = 1.08
+    for t, c in bits: runs(p, t, size, c, TITLE)
+    rule(s, x, y + h + 24, x + w, y + h + 24); text(s, x - 6, y + h + 38, w + 12, 60, by, 18, name='Quote source'); return b
+
+
 # ---- icons ------------------------------------------------------------------
 _icons = {}
 def icon(s, name, x, y, size=64, line=2.5):
