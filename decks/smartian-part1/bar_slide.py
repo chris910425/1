@@ -6,16 +6,19 @@ from rawgrid_pptx import *
 from pptx.dml.color import RGBColor
 
 
-def bar_slide(prs, notes=''):
+def bar_slide(prs, notes='', track=None, total='8F8F8F'):
+    """track / total: hex colours of the empty part of the bars and of the 23. Under comparison with the user."""
     s = slide(prs, 'Few existing tools meet each requirement', notes)
     X, U = 400, 36; H = 116
     for i, (t, n) in enumerate((('Replayable', 3), ('Public', 7), ('Broad', 7))):
         y = 206 + i * 178
         text(s, 42, y - 50, 350, 100, t, 38, font=TITLE)
-        field(s, X, y - H / 2, 23 * U, H, 'grey', f'Out of 23: {t}'); field(s, X, y - H / 2, n * U, H, 'ink', f'Bar {t}')
+        f = field(s, X, y - H / 2, 23 * U, H, 'grey', f'Out of 23: {t}')
+        if track: f.fill.fore_color.rgb = RGBColor.from_string(track)
+        field(s, X, y - H / 2, n * U, H, 'ink', f'Bar {t}')
         text(s, X + n * U + 14, y - 62, 120, 124, str(n), 66, font=TITLE, name=f'Count {t}')
         t23 = text(s, X + 23 * U - 190, y - 62, 176, 124, '23', 66, font=TITLE, align='r', name='Out of 23')
-        t23.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(0x8F, 0x8F, 0x8F)  # darker than the bar, far lighter than black: 'not filled'
+        t23.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(total)  # darker than the bar, far lighter than black: 'not filled'
     text(s, 42, 682, 800, 26, 'Counted from Choi et al. 2021, Table II. SMARTIAN not included.', 11, 'muted', name='Source')
     return s
 

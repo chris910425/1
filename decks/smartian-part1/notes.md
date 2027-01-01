@@ -114,6 +114,7 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     Table II backup page at the very end still wanted.
 18. Page 7 bar chart, version 3 (waiting for the user's OK): small labels and "23 tools" removed; a big "23" at the right end of every grey bar.
     Meaning set by the user: black = real / filled, light grey = empty / not filled. So 23 is mid grey (#8F8F8F), same size and font as the black 3 / 7 / 7. NOT outline-only letters (tried, rejected).
+    Colour comparison made for the user, waiting for the pick: 1 = darker bar (#ABABAB) with light 23 (#F5F5F5), `draft-bar-chart-1.png`, Claude's advice; 2 = original light bar with darker 23 (#5A5A5A), `draft-bar-chart-2.png`. `bar_slide(track=, total=)` sets both.
     With the labels gone, what each bar counts must be SAID: Replayable = gives the exact steps to rerun; Public = shares its test data; Broad = 7 or more of the 13 bug kinds (our cut-off). Put these first in the speaker notes. Claude suggested adding the Broad cut-off to the footer; not answered yet.
 
 Working rule from the user (2027-01-01): when they ask whether Claude has understood, FIRST say back what they mean and wait; do not act yet.
