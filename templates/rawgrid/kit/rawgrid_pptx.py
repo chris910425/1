@@ -6,7 +6,7 @@ real connectors glued to the boxes. Units are px on a 1280x720 page.
 Rule (user, 2026-12-28): every box has the hard shadow. Only cells inside a framed
 group (card rows, table cells, meter squares) go without, because their frame carries it.
 """
-import copy, pathlib, re
+import math, copy, pathlib, re
 from lxml import etree
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
@@ -319,11 +319,30 @@ def icon_lens(s, x, y, z=170):
     return _thin(s, L, 'Icon many kinds', z)
 
 
-def quote(s, x, y, w, h, bits, by, size=44):
-    """Large quotation without a box. bits: [(text, colour)], so the key words can be ink and the rest muted. by: the source, under a rule."""
-    b = text(s, x - 6, y, w + 12, h, '', size, name='Quote'); p = b.text_frame.paragraphs[0]; p.line_spacing = 1.08
+def quote_marks(s, x, y, r=44, close=False, fill='pink', shadow=6):
+    """Pair of round quote marks with border and hard shadow. x, y: top left of the pair; it is about 4.3 r wide and 2.7 r high."""
+    bez = lambda a, b, c, d: [tuple((1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * q + 3 * (1 - t) * t * t * u + t ** 3 * v for p, q, u, v in zip(a, b, c, d)) for t in (i / 12 for i in range(13))]
+    o = bez((.5, -1.66), (-.45, -1.55), (-1, -.85), (-1, 0)) + [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in range(172, -76, -8)] + bez((.2, -.98), (.05, -1.0), (.05, -1.3), (.5, -1.66))
+    L = []
+    for n in (0, 1):
+        cx, cy = x + r + n * 2.3 * r, y + (1 if close else 1.7) * r; d = -1 if close else 1
+        P = [(px(cx + d * a * r), px(cy + d * b * r)) for a, b in o]; fb = s.shapes.build_freeform(*P[0]); fb.add_line_segments(P[1:], close=True)
+        m = fb.convert_to_shape(); m._element.remove(m._element.find(qn('p:style'))); m.fill.solid(); m.fill.fore_color.theme_color = COL[fill]
+        m.line.color.theme_color = COL['ink']; m.line.width = Pt(2.25); m.line._get_or_add_ln().append(parse_xml(f'<a:miter {NS} lim="800000"/>'))
+        if shadow: m._element.spPr.append(parse_xml(SHADOW(shadow)))
+        m.name = 'Quote mark'; L.append(m)
+    return group(s, L, 'Quote marks, close' if close else 'Quote marks, open')
+
+
+def quote(s, x, y, w, h, bits, by, size=44, r=44):
+    """Quotation in an open frame: round marks in two corners, a black corner line in the other two, the source below.
+    bits: [(text, colour)], so the key words can be ink and the rest muted."""
+    mw, mh = 4.3 * r, 2.7 * r
+    path(s, [(x + mw + 32, y + r), (x + w, y + r), (x + w, y + h - mh - 28)], 4, 'Frame corner'); path(s, [(x + r, y + mh + 28), (x + r, y + h - r), (x + w - mw - 32, y + h - r)], 4, 'Frame corner')
+    quote_marks(s, x, y, r); quote_marks(s, x + w - mw, y + h - mh, r, close=True)
+    b = text(s, x + 2.4 * r, y + mh, w - 4 * r, h - 2 * mh, '', size, name='Quote'); p = b.text_frame.paragraphs[0]; p.line_spacing = 1.08
     for t, c in bits: runs(p, t, size, c, TITLE)
-    rule(s, x, y + h + 24, x + w, y + h + 24); text(s, x - 6, y + h + 38, w + 12, 60, by, 18, name='Quote source'); return b
+    text(s, x + r - 6, y + h + 26, w - r, 44, by, 18, name='Quote source'); return b
 
 
 # ---- icons ------------------------------------------------------------------

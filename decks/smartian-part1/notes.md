@@ -7,7 +7,7 @@
 - **Format:** PowerPoint (.pptx).
 - **Speaker:** philosophy background, no programming. Short bullet notes only; no script allowed.
 - **Style:** Raw Grid, original colours (user, 2026-12-28). Every box has the hard shadow. Few words on slides; detail lives in the speaker notes.
-- **Status (2027-01-01):** draft 3 built from change list 2: cover + 11 slides + 9 hidden parts pages + backup page (Table II). `build.py` reads titles and notes from `smartian_part1_outline.md` (slide numbers = page numbers). The file in this public repo has no backup page; the user got the full file (`build.py --table2 <crop of PDF p.3>`). Rebuilding overwrites hand edits: once anyone edits the .pptx, change the .pptx directly.
+- **Status (2027-01-01):** draft 3 built from change list 2: cover + 12 slides + 9 hidden parts pages (see Draft 3b). `build.py` reads titles and notes from `smartian_part1_outline.md` (slide numbers = page numbers). The file in this public repo has a placeholder instead of Table II on page 7; the user got the full file (`build.py --table2 <crop of PDF p.3>`). Rebuilding overwrites hand edits: once anyone edits the .pptx, change the .pptx directly.
 
 ## Decisions
 - Slide order fixed by the user. Q&A stays as notes, no slide.
@@ -124,4 +124,10 @@ FINAL so far (new page numbers): 6 problem statement (content and icons decided,
 - Page 4 quote checked against the original PDF: word for word.
 - Small choices made while building: big numbers on page 2 at 126 pt (150 did not fit), lead-in of the quote in dark grey so a projector shows it.
 - REHEARSAL REMINDER (item 11): does the user get stuck at 151 -> 152 on page 5? If so, bring the toy-example page back (commit f9dabe9 + item 10).
-- When the team decks are merged, move the backup page to the very end.
+
+## Draft 3b (user, 2027-01-01)
+- Table II moved from the backup page to a new page 7, right before the bar chart (now page 8). Deck = 13 pages + 9 hidden parts pages, no backup page. Page numbers after 6 are one higher than in the lists above.
+- Page 3: stairs in green with a black step line under the two lines; a field of dots = generated inputs, one pink = the bug.
+- Page 4: quote marks in two corners and broken corner lines, after a picture the user sent; redrawn in Raw Grid (pink, black border, hard shadow). Kit: `quote_marks`, `quote`.
+- The public copy has a placeholder on page 7 instead of the table.
+- Waiting for the user's reaction to pages 3, 4 and 7.

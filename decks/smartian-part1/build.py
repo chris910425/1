@@ -1,8 +1,8 @@
-"""Builds smartian-part1.pptx: cover, 11 slides, hidden parts pages, backup page.
+"""Builds smartian-part1.pptx: cover, 12 slides, hidden parts pages.
 Only real things are boxes with a shadow: transactions (plain), stored values (green strip), the code. Everything else is type, lines, dots or colour fields.
 Titles and speaker notes come from the outline; slide numbers there = page numbers here.
 --show-parts      parts pages not hidden (for the preview)
---table2 PNG      adds the backup page: Table II cropped from PDF p.3. The crop is not kept in this public repo.
+--table2 PNG      Table II cropped from PDF p.3, for page 7. The crop is not kept in this public repo.
 --out PPTX        save somewhere else"""
 import argparse, pathlib, re, sys
 HERE = pathlib.Path(__file__).parent; sys.path.insert(0, str(HERE.parents[1] / 'templates/rawgrid/kit'))
@@ -39,13 +39,15 @@ for x, n, l, a, b in ((0, '3.6M', 'ether stolen', 'reentrancy', 'called again mi
     big(s, x + 42, 566, 540, 60, a, 34); text(s, x + 42, 624, 540, 44, b, 20)
 source(s, 'Choi et al. 2021, §I', color='ink')
 
-# 3: two steps down
-s = S(3, False); big(s, 42, 226, 900, 130, 'What is fuzzing', 64, name='Line 1'); big(s, 372, 366, 890, 130, 'and why it matters', 64, name='Line 2')
+# 3: two steps down, and a field of generated inputs of which one finds the bug (the same dots are the seeds on page 5)
+s = S(3, False); field(s, 0, 372, 350, 348, 'green', 'Step 1'); field(s, 349, 520, 931, 200, 'green', 'Step 2'); path(s, [(-4, 372), (350, 372), (350, 520), (1284, 520)], 4, 'Stairs')
+group(s, [dot(s, 836 + c * 56, 120 + r * 56, 36, 'pink' if (r, c) == (2, 5) else 'green' if (r * 5 + c * 3) % 7 in (0, 3) else 'paper', name='Bug found' if (r, c) == (2, 5) else 'Input') for r in range(4) for c in range(7)], 'Generated inputs')
+big(s, 42, 232, 780, 130, 'What is fuzzing', 64, name='Line 1'); big(s, 380, 380, 890, 130, 'and why it matters', 64, name='Line 2')
 
 # 4: definition
 s = S(4, False)
-quote(s, 96, 150, 1088, 330, [('Fuzzing refers to a process of ', 'muted'), ('repeatedly running a program with generated inputs', 'ink'), (' …', 'muted')],
-      'Manès et al., “The Art, Science, and Engineering of Fuzzing: A Survey”, IEEE TSE 2019', 46)
+quote(s, 88, 84, 1104, 500, [('Fuzzing refers to a process of ', 'muted'), ('repeatedly running a program with generated inputs', 'ink'), (' …', 'muted')],
+      'Manès et al., “The Art, Science, and Engineering of Fuzzing: A Survey”, IEEE TSE 2019', 42)
 
 # 5: a real loop
 s = S(5); cx, cy, R = 466, 412, 218
@@ -70,8 +72,13 @@ for i, (t, sub, ic) in enumerate((('Replayable', 'Can anyone reproduce the bug?'
     big(s, x + 42, 450, 380, 76, t, 38); text(s, x + 42, 530, 382, 48, sub, 16)
 source(s, 'Choi et al. 2021, §I')
 
-# 7: black = filled (tools that do it), light grey = empty (the rest of the 23)
-s = S(7)
+# 7: the paper's own table
+s = S(7); source(s, 'Choi et al. 2021, Table II')
+if args.table2: s.shapes.add_picture(args.table2, px(36), px(122), width=px(1208)).name = 'Table II (PDF p.3)'
+else: text(s, 42, 340, 1196, 60, 'Table II goes here (PDF p.3). Not kept in this public copy.', 24, 'muted', align='c')
+
+# 8: black = filled (tools that do it), light grey = empty (the rest of the 23)
+s = S(8)
 X, U = 400, 36; H = 116
 for i, (t, n) in enumerate((('Replayable', 3), ('Public', 7), ('Broad', 7))):
     y = 206 + i * 178
@@ -81,8 +88,8 @@ for i, (t, n) in enumerate((('Replayable', 3), ('Public', 7), ('Broad', 7))):
     runs(c.text_frame.paragraphs[0], ' out of 23', 26, 'ink', TITLE)
 source(s, 'Counted from Choi et al. 2021, Table II. SMARTIAN not included.')
 
-# 8: the number, then all 13 alike
-s = S(8); field(s, 0, 102, 470, 618, 'green'); rule(s, 470, 100, 470, 720); big(s, 0, 240, 470, 300, '13', 220, align='c', name='Big number')
+# 9: the number, then all 13 alike
+s = S(9); field(s, 0, 102, 470, 618, 'green'); rule(s, 470, 100, 470, 720); big(s, 0, 240, 470, 300, '13', 220, align='c', name='Big number')
 KINDS = (('AF', 'Assertion failure'), ('AW', 'Arbitrary write'), ('BD', 'Block state dependency'), ('CH', 'Control-flow hijack'), ('EL', 'Ether leak'), ('FE', 'Freezing ether*'), ('IB', 'Integer bug'),
          ('ME', 'Mishandled exception'), ('MS', 'Multiple send'), ('RE', 'Reentrancy'), ('RV', 'Requirement violation*'), ('SC', 'Suicidal contract'), ('TO', 'Transaction origin use'))
 for i, (a, n) in enumerate(KINDS):
@@ -91,8 +98,8 @@ for i, (a, n) in enumerate(KINDS):
     if i not in (6, 12): rule(s, x, y + 74, x + 346, y + 74, 1)
 source(s, 'Choi et al. 2021, Table I.  * optional', 512)
 
-# 9: balances are stored values, deposits and withdrawals happen between them
-s = S(9)
+# 10: balances are stored values, deposits and withdrawals happen between them
+s = S(10)
 field(s, 960, 102, 320, 446, 'pink', 'Final balances')
 def slot(x, cy, n, w=150, h=128, head=40, size=40, hs=16):
     """Storage slot: green name strip, value below. The balance is what the contract stores."""
@@ -115,7 +122,7 @@ rule(s, 0, 548, 1280, 548)
 text(s, 42, 576, 1190, 80, 'The balance is kept in storage. Each transaction reads what the last one left.', 23)
 source(s, 'Our own example')
 
-# 10: the paper's code, transactions beside it
+# 11: the paper's code, transactions beside it
 code = '''contract C {
   // State variables in the storage.
   address owner = 0;
@@ -138,7 +145,7 @@ code = '''contract C {
     if (stateB == 62) { bug(); }
   }
 }'''.split('\n')
-s = S(10); b = box(s, 48, 124, 700, 540, name='Fig 1 code'); tf = b.text_frame; tf.margin_left = px(16)
+s = S(11); b = box(s, 48, 124, 700, 540, name='Fig 1 code'); tf = b.text_frame; tf.margin_left = px(16)
 for i, l in enumerate(code, 1):
     p = tf.paragraphs[0] if i == 1 else tf.add_paragraph(); p.alignment = PP_ALIGN.LEFT; hot = i in (12, 15, 16, 20)
     runs(p, f'{i:>2}  ' + ' ' * (len(l) - len(l.lstrip())), 14, 'muted', MONO)
@@ -148,8 +155,8 @@ for i, l in enumerate(code, 1):
 k = [box(s, 850, y, 340, 130, t, f, 32, sub, 18, name=f'Transaction {t}') for y, t, f, sub in ((130, 'f(33)', 'paper', 'sent by the deployer'), (325, 'g(72)', 'paper', '72 − 10 = 62'), (520, 'h()', 'pink', 'bug'))]
 arrow(s, k[0], k[1], 'bt'); arrow(s, k[1], k[2], 'bt'); source(s, 'Choi et al. 2021, Fig. 1')
 
-# 11: two sequences, one score
-s = S(11)
+# 12: two sequences, one score
+s = S(12)
 for i, (nm, seq) in enumerate((('S_A', ('f(33)', 'g(0)', 'h()')), ('S_B', ('f(33)', 'h()', 'g(0)')))):
     y = 160 + i * 270
     big(s, 40, y, 90, 130, nm, 40)
@@ -159,8 +166,8 @@ for i, (nm, seq) in enumerate((('S_A', ('f(33)', 'g(0)', 'h()')), ('S_B', ('f(33
 b = s.shapes.add_shape(MSO_SHAPE.RIGHT_BRACKET, px(888), px(160), px(28), px(400)); b._element.remove(b._element.find(qn('p:style'))); b.adjustments[0] = 0; b.fill.background(); b.line.color.theme_color = COL['ink']; b.line.width = Pt(4); b.name = 'Bracket'
 big(s, 944, 280, 310, 150, 'Same coverage', 36); source(s, 'Choi et al. 2021, §III-A')
 
-# 12: an hour against a few seconds
-s = S(12)
+# 13: an hour against a few seconds
+s = S(13)
 for i, n in enumerate(('Echidna', 'ILF', 'sFuzz', 'SMARTIAN')):
     y = 160 + i * 74; last = i == 3; big(s, 42, y - 28, 210, 56, n, 24)
     if last: dot(s, 287, y, 34, 'pink', name='Found')
@@ -170,7 +177,7 @@ text(s, 880, 406, 126, 34, '60 min', 15, 'muted', align='r')
 field(s, 0, 470, 1280, 250, 'green'); rule(s, 0, 470, 1280, 470); rule(s, 640, 470, 640, 720)
 for x, t, sub in ((48, 'Generate', 'the right order'), (688, 'Recognise', 'that it matters')): big(s, x - 6, 510, 560, 90, t, 46); text(s, x - 6, 598, 560, 50, sub, 24)
 source(s, 'Choi et al. 2021, §III-A', color='ink')
-assert len(prs.slides) == 12
+assert len(prs.slides) == 13
 
 # ---- parts to copy (hidden) --------------------------------------------------
 H = lambda t, n: slide(prs, 'Parts: ' + t, n + '\n\nThis page is hidden in the slide show. Copy a part, paste it on your slide, then edit the text.', HIDE)
@@ -207,9 +214,10 @@ path(s, [(860, 300), (960, 300), (960, 200), (1080, 200), (1080, 260), (1200, 26
 for i, (e, c) in enumerate(((900, 'ink'), (1000, 'mid'), (1150, 'ink'))): rule(s, 380, 420 + i * 46, e, 420 + i * 46, 4, c, name='Run'); dot(s, e, 420 + i * 46, 20, c)
 for i, t in enumerate(('One point', 'Another')): big(s, 374, 560 + i * 76, 400, 60, t, 26); text(s, 860, 560 + i * 76, 372, 60, 'short note', 18, 'muted', align='r'); rule(s, 380, 626 + i * 76, 1232, 626 + i * 76)
 
-s = H('big words and quotes', 'Type only, no box. In a quote, keep the key words black and turn the rest grey.')
-quote(s, 48, 130, 1184, 170, [('Lead-in in grey, ', 'muted'), ('the key words in black', 'ink')], 'Author, “Title”, venue, year', 38)
-big(s, 42, 430, 700, 90, 'First line', 48); big(s, 250, 520, 980, 90, 'and a second step', 48)
+s = H('big words and quotes', 'In a quote, keep the key words black and turn the rest grey. The quote marks and the two corner lines are separate parts: move them to fit the length of the text.')
+quote(s, 48, 126, 760, 440, [('Lead-in in grey, ', 'muted'), ('the key words in black', 'ink')], 'Author, “Title”, venue, year', 32)
+quote_marks(s, 880, 136, 30); quote_marks(s, 1060, 136, 30, True, 'green'); big(s, 874, 300, 360, 70, 'First line', 32); big(s, 950, 360, 290, 70, 'second step', 32)
+path(s, [(880, 480), (990, 480), (990, 540), (1100, 540), (1100, 600), (1232, 600)], 4, 'Stairs')
 
 s = H('SMARTIAN cards', 'Transaction cards f, g, h look the same on every slide. The lower rows hold the Fig 2 steps and the storage slots for the method part.')
 for i, (f, w) in enumerate((('f(33)', 'deployer'), ('g(72)', 'any user'), ('h()', 'any user'), ('name( )', 'sender'))): tx_card(s, 48 + i * 236, 130, f, w)
@@ -239,9 +247,5 @@ for i, n in enumerate(('block', 'contract', 'contractsign', 'coin', 'wallet', 'k
     icon(s, n, 80 + (i % 8) * 148, 130 + (i // 8) * 142, 88)
 icon_replay(s, 80, 556, 88); icon_lens(s, 228, 556, 88)
 
-# ---- backup, very last page --------------------------------------------------
-if args.table2:
-    s = slide(prs, 'Backup: all 24 tools in Table II', 'Backup for Q&A: 23 existing tools and SMARTIAN. Move this page to the very end of the whole team deck.\n\nSource: Table II (PDF p.3)')
-    s.shapes.add_picture(args.table2, px(36), px(122), width=px(1208)).name = 'Table II (PDF p.3)'; source(s, 'Choi et al. 2021, Table II')
 prs.core_properties.title = 'SMARTIAN: motivation and problem'; prs.core_properties.author = ''
 finish(prs, OUT); print(OUT, len(prs.slides))

@@ -32,18 +32,18 @@ Page references and table values were checked against the PDF. The Table II rows
 **Three more points**
 
 - **Terminology:** the paper uses "transaction sequence", "test case" and "seed" interchangeably (p.4, footnote 1). Slide 5 separates them. Agree on this with Gao and the third speaker.
-- **A tension in the paper itself:** p.1 says "all the existing tools we found suffer from one or more" of the three issues. Table II shows Manticore passing the first two, with 9 of 13 classes. A careful listener may notice, since our slide 7 counts Manticore in all three bars.
+- **A tension in the paper itself:** p.1 says "all the existing tools we found suffer from one or more" of the three issues. Table II shows Manticore passing the first two, with 9 of 13 classes. A careful listener may notice, since our slide 8 counts Manticore in all three bars.
 - **The "about 900 s" timestamp figure** is not in the paper. A web search found that the main proof-of-work clients rejected blocks more than about 15 s in the future. Do not say 900 s unless you can cite a source.
 
 ---
 
 ## Timing
 
-| Slide | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | Total |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Minutes | 0.25 | 1 | 0.25 | 0.5 | 1.25 | 0.75 | 1 | 0.5 | 1 | 1.5 | 1.5 | 0.5 | **10** |
+| Slide | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Minutes | 0.25 | 1 | 0.25 | 0.5 | 1.25 | 0.75 | 0.25 | 0.75 | 0.5 | 1 | 1.5 | 1.5 | 0.5 | **10** |
 
-These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 or 11: 11 is the core of the argument and depends on the others.
+These are estimates. If time is short, shorten 6 to 9. Do not cut 5, 10, 11 or 12: 12 is the core of the argument and depends on the others.
 
 ---
 
@@ -177,12 +177,29 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 
 ## Slide 7
 
+**Title:** The paper compares 24 tools
+
+**On the slide:** Table II, cropped from the paper (p.3).
+
+**Speaker notes**
+- Do not read the table. Just show how large the comparison is: 23 existing tools, plus SMARTIAN in the last row
+- Three columns matter for us: replayable test case, available benchmark (the test data), and the 13 bug kinds on the right
+- The next page counts them
+
+**Source:** Table II (p.3)
+
+**Time:** 0.25 min
+
+---
+
+## Slide 8
+
 **Title:** Few existing tools meet each requirement
 
 **On the slide:** Three bars out of 23 existing tools: Replayable 3, Public 7, Broad 7.
 
 **Speaker notes**
-- We counted the 23 existing tools in the paper's big comparison table
+- We counted the 23 existing tools in that table
 - Replayable, 3 of 23: gives the exact steps to run the bug again
 - Public, 7 of 23: shares its test data
 - Broad, 7 of 23: covers 7 or more of the paper's 13 kinds of bugs. That is more than half; the cut-off is ours
@@ -195,15 +212,15 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 - Broad 7 = Mythril 11, Securify 10, Slither 10, Manticore 9, Remix 7, Harvey 7, ILF 7. No tool covers all 13.
 - Partly built in: the 13 kinds are the authors' own list, and SMARTIAN was built to cover it.
 - ILF comes closest among fuzzers: replayable, public tool, 7 kinds, but its data is not public.
-- The full Table II is on the backup page.
+- The full Table II is on the page before.
 
 **Source:** Counted from Table II (p.3); fuzzer claim: §I (p.1)
 
-**Time:** 1 min
+**Time:** 0.75 min
 
 ---
 
-## Slide 8
+## Slide 9
 
 **Title:** SMARTIAN checks for 13 kinds of bug
 
@@ -247,7 +264,7 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 
 # Act 2: Problem formulation
 
-## Slide 9
+## Slide 10
 
 **Title:** Same transactions, different order, different result
 
@@ -277,7 +294,7 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 
 ---
 
-## Slide 10
+## Slide 11
 
 **Title:** To trigger this bug, call f, then g, then h
 
@@ -304,7 +321,7 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 
 ---
 
-## Slide 11
+## Slide 12
 
 **Title:** Coverage gives S_A and S_B the same score
 
@@ -332,7 +349,7 @@ These are estimates. If time is short, shorten 6, 7 and 8. Do not cut 5, 9, 10 o
 
 ---
 
-## Slide 12
+## Slide 13
 
 **Title:** Three fuzzers ran for an hour each and missed it
 
