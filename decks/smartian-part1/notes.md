@@ -112,8 +112,10 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     Q&A, important: Manticore is in all three bars. Answer: it is a symbolic executor, not a fuzzer, and covers 9 of 13; the paper's claim is that no current FUZZER meets all three (§I).
     "More than half" is OUR cut-off, not the paper's. Public counts shared data only; tool AND data both public = 6 (Zeus shares data but not the tool).
     Table II backup page at the very end still wanted.
-18. Page 7 bar chart, final layout asked for by the user (waiting for the OK on the picture `draft-bar-chart.png`, code `bar_slide.py`): small labels and "23 tools" removed. Original colours: black = filled, light grey = empty. After the big 3 / 7 / 7 comes a small " out of 23", also black. No 23 at the right end.
+18. Page 7 bar chart, final layout asked for by the user (picture `draft-bar-chart.png` APPROVED as final, code `bar_slide.py`; replaces items 15, 16 and 17's layouts, the Q&A points there still hold; footer stays as the user wrote it): small labels and "23 tools" removed. Original colours: black = filled, light grey = empty. After the big 3 / 7 / 7 comes a small " out of 23", also black. No 23 at the right end.
     Tried and rejected on the way: outline-only 23, mid-grey 23, other greys, same-colour 23 with a shadow, pink and green bars.
     With the labels gone, what each bar counts must be SAID: Replayable = gives the exact steps to rerun; Public = shares its test data; Broad = 7 or more of the 13 bug kinds (our cut-off). Put these first in the speaker notes. Claude suggested adding the Broad cut-off to the footer; not answered yet.
 
 Working rule from the user (2027-01-01): when they ask whether Claude has understood, FIRST say back what they mean and wait; do not act yet.
+
+FINAL so far (new page numbers): 6 problem statement (content and icons decided, picture not formally approved), 7 bar chart, 9 order slide. Backup page at the very end: full Table II.
