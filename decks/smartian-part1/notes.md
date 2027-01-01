@@ -112,5 +112,8 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     Q&A, important: Manticore is in all three bars. Answer: it is a symbolic executor, not a fuzzer, and covers 9 of 13; the paper's claim is that no current FUZZER meets all three (§I).
     "More than half" is OUR cut-off, not the paper's. Public counts shared data only; tool AND data both public = 6 (Zeus shares data but not the tool).
     Table II backup page at the very end still wanted.
-18. Page 7 bar chart, version 3 (waiting for the user's OK): small labels and "23 tools" removed; a big hollow (outline-only) "23" at the right end of every grey bar, answering the solid 3 / 7 / 7. Hollow text is real editable text (`hollow()` in `bar_slide.py`; move it to the kit and the parts pages when building). LibreOffice draws it solid, so the preview's hollow digits were painted in; check in real PowerPoint.
-    With the labels gone, what each bar counts must be SAID: Replayable = gives the exact steps to rerun; Public = shares its test data; Broad = 7 or more of the 13 bug kinds (our cut-off). Put these first in the speaker notes. Claude suggested adding the Broad cut-off to the footer; not confirmed.
+18. Page 7 bar chart, version 3 (waiting for the user's OK): small labels and "23 tools" removed; a big "23" at the right end of every grey bar.
+    Meaning set by the user: black = real / filled, light grey = empty / not filled. So 23 is mid grey (#8F8F8F), same size and font as the black 3 / 7 / 7. NOT outline-only letters (tried, rejected).
+    With the labels gone, what each bar counts must be SAID: Replayable = gives the exact steps to rerun; Public = shares its test data; Broad = 7 or more of the 13 bug kinds (our cut-off). Put these first in the speaker notes. Claude suggested adding the Broad cut-off to the footer; not answered yet.
+
+Working rule from the user (2027-01-01): when they ask whether Claude has understood, FIRST say back what they mean and wait; do not act yet.
