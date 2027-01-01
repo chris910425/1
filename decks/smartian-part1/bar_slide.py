@@ -6,7 +6,7 @@ from rawgrid_pptx import *
 from pptx.dml.color import RGBColor
 
 
-def bar_slide(prs, notes='', track=None, total='8F8F8F', effect=None):
+def bar_slide(prs, notes='', track=None, total='8F8F8F', effect=None, fill=None):
     """track / total: hex colours of the empty part of the bars and of the 23. Under comparison with the user."""
     s = slide(prs, 'Few existing tools meet each requirement', notes)
     X, U = 400, 36; H = 116
@@ -15,8 +15,9 @@ def bar_slide(prs, notes='', track=None, total='8F8F8F', effect=None):
         text(s, 42, y - 50, 350, 100, t, 38, font=TITLE)
         f = field(s, X, y - H / 2, 23 * U, H, 'grey', f'Out of 23: {t}')
         if track: f.fill.fore_color.rgb = RGBColor.from_string(track)
-        field(s, X, y - H / 2, n * U, H, 'ink', f'Bar {t}')
-        text(s, X + n * U + 14, y - 62, 120, 124, str(n), 66, font=TITLE, name=f'Count {t}')
+        b = field(s, X, y - H / 2, n * U, H, 'ink', f'Bar {t}')
+        text(s, X + n * U + 14, y - 62, 120, 124, str(n), 66, font=TITLE, name=f'Count {t}').text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(fill or '0A0A0A')
+        if fill: b.fill.fore_color.rgb = RGBColor.from_string(fill)
         t23 = text(s, X + 23 * U - 190, y - 62, 176, 124, '23', 66, font=TITLE, align='r', name='Out of 23')
         t23.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(total)  # darker than the bar, far lighter than black: 'not filled'
         if effect:  # 'raised' or 'carved': same colour as the bar, readable only by a hard shadow. Real text effects, editable
