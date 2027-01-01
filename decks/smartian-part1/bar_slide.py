@@ -6,7 +6,7 @@ from rawgrid_pptx import *
 from pptx.dml.color import RGBColor
 
 
-def bar_slide(prs, notes='', track=None, total='8F8F8F'):
+def bar_slide(prs, notes='', track=None, total='8F8F8F', effect=None):
     """track / total: hex colours of the empty part of the bars and of the 23. Under comparison with the user."""
     s = slide(prs, 'Few existing tools meet each requirement', notes)
     X, U = 400, 36; H = 116
@@ -19,6 +19,9 @@ def bar_slide(prs, notes='', track=None, total='8F8F8F'):
         text(s, X + n * U + 14, y - 62, 120, 124, str(n), 66, font=TITLE, name=f'Count {t}')
         t23 = text(s, X + 23 * U - 190, y - 62, 176, 124, '23', 66, font=TITLE, align='r', name='Out of 23')
         t23.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(total)  # darker than the bar, far lighter than black: 'not filled'
+        if effect:  # 'raised' or 'carved': same colour as the bar, readable only by a hard shadow. Real text effects, editable
+            tag = {'raised': 'outerShdw', 'carved': 'innerShdw'}[effect]; rp = t23.text_frame.paragraphs[0].runs[0]._r.rPr
+            rp.find(qn('a:solidFill')).addnext(parse_xml(f'<a:effectLst {NS}><a:{tag} blurRad="0" dist="{int(Pt(3.4))}" dir="2700000"><a:srgbClr val="6E6E6E"/></a:{tag}></a:effectLst>'))
     text(s, 42, 682, 800, 26, 'Counted from Choi et al. 2021, Table II. SMARTIAN not included.', 11, 'muted', name='Source')
     return s
 
