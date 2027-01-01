@@ -319,6 +319,13 @@ def icon_lens(s, x, y, z=170):
     return _thin(s, L, 'Icon many kinds', z)
 
 
+def pop(run, fill='green', line=2, shadow=3.5):
+    """Makes one word look like a Raw Grid box: theme colour, black outline, hard shadow. Still normal, editable text. For big type only."""
+    run.font.color.theme_color = COL[fill]; rp = run._r.get_or_add_rPr(); f = rp.find(qn('a:solidFill'))
+    f.addprevious(parse_xml(f'<a:ln {NS} w="{int(Pt(line))}"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:round/></a:ln>'))
+    f.addnext(parse_xml(f'<a:effectLst {NS}><a:outerShdw blurRad="0" dist="{int(Pt(shadow) * 1.414)}" dir="2700000" algn="tl" rotWithShape="0"><a:schemeClr val="tx1"/></a:outerShdw></a:effectLst>'))
+
+
 def quote_marks(s, x, y, r=44, close=False, fill='pink', shadow=6):
     """Pair of round quote marks with border and hard shadow. x, y: top left of the pair; it is about 4.3 r wide and 2.7 r high."""
     bez = lambda a, b, c, d: [tuple((1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * q + 3 * (1 - t) * t * t * u + t ** 3 * v for p, q, u, v in zip(a, b, c, d)) for t in (i / 12 for i in range(13))]

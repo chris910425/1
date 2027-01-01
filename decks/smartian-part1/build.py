@@ -39,10 +39,9 @@ for x, n, l, a, b in ((0, '3.6M', 'ether stolen', 'reentrancy', 'called again mi
     big(s, x + 42, 566, 540, 60, a, 34); text(s, x + 42, 624, 540, 44, b, 20)
 source(s, 'Choi et al. 2021, §I', color='ink')
 
-# 3: two steps down, and a field of generated inputs of which one finds the bug (the same dots are the seeds on page 5)
-s = S(3, False); field(s, 0, 372, 350, 348, 'green', 'Step 1'); field(s, 349, 520, 931, 200, 'green', 'Step 2'); path(s, [(-4, 372), (350, 372), (350, 520), (1284, 520)], 4, 'Stairs')
-group(s, [dot(s, 836 + c * 56, 120 + r * 56, 36, 'pink' if (r, c) == (2, 5) else 'green' if (r * 5 + c * 3) % 7 in (0, 3) else 'paper', name='Bug found' if (r, c) == (2, 5) else 'Input') for r in range(4) for c in range(7)], 'Generated inputs')
-big(s, 42, 232, 780, 130, 'What is fuzzing', 64, name='Line 1'); big(s, 380, 380, 890, 130, 'and why it matters', 64, name='Line 2')
+# 3: two steps down; the one word the page is about is green
+s = S(3, False); t = big(s, 42, 226, 900, 130, 'What is ', 64, name='Line 1'); runs(t.text_frame.paragraphs[0], 'fuzzing', 64, 'ink', TITLE); pop(t.text_frame.paragraphs[0].runs[-1])
+big(s, 372, 366, 890, 130, 'and why it matters', 64, name='Line 2')
 
 # 4: definition
 s = S(4, False)
@@ -67,8 +66,8 @@ s = S(6)
 for i, (t, sub, ic) in enumerate((('Replayable', 'Can anyone reproduce the bug?', icon_replay), ('Public', 'Can anyone get the tool and data?', None), ('Broad', 'Can it find many kinds of bugs?', icon_lens))):
     x = i * 427
     if i: rule(s, x, 100, x, 720)
-    if ic: ic(s, x + 48, 180, 170)
-    else: icon(s, 'globe', x + 48, 180, 170, line=4)
+    if ic: ic(s, x + 128.5, 180, 170)
+    else: icon(s, 'globe', x + 128.5, 180, 170, line=4)
     big(s, x + 42, 450, 380, 76, t, 38); text(s, x + 42, 530, 382, 48, sub, 16)
 source(s, 'Choi et al. 2021, §I')
 

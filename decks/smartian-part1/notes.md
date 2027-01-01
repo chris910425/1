@@ -127,7 +127,7 @@ FINAL so far (new page numbers): 6 problem statement (content and icons decided,
 
 ## Draft 3b (user, 2027-01-01)
 - Table II moved from the backup page to a new page 7, right before the bar chart (now page 8). Deck = 13 pages + 9 hidden parts pages, no backup page. Page numbers after 6 are one higher than in the lists above.
-- Page 3: stairs in green with a black step line under the two lines; a field of dots = generated inputs, one pink = the bug.
+- Page 3: stairs and dots tried, rejected by the user. Back to black on white, only the word fuzzing is green. Our green alone is invisible as text on white, so the word has a black outline and hard shadow (kit: `pop`). LibreOffice does not draw that effect; check it in PowerPoint.
 - Page 4: quote marks in two corners and broken corner lines, after a picture the user sent; redrawn in Raw Grid (pink, black border, hard shadow). Kit: `quote_marks`, `quote`.
 - The public copy has a placeholder on page 7 instead of the table.
-- Waiting for the user's reaction to pages 3, 4 and 7.
+- Page 6: the three icons are centred in their columns (user); words stay left-aligned.
