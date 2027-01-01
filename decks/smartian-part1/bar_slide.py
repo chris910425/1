@@ -6,18 +6,14 @@ from rawgrid_pptx import *
 
 
 def bar_slide(prs, notes=''):
-    s = slide(prs, 'Each of the 23 existing tools falls short somewhere', notes)
-    X, U = 470, 30
-    text(s, X + 23 * U - 200, 112, 206, 32, '23 tools', 16, 'muted', align='r')
-    for i, (t, n) in enumerate((('Public tool', 18), ('Public data', 7), ('Replayable', 3), ('Covers all 13 bug kinds', 0))):
-        y = 182 + i * 92; last = n == 0
-        text(s, 42, y - 34, 420, 68, t, 22, font=TITLE)
-        field(s, X, y - 28, 23 * U, 56, 'pink' if last else 'grey', f'Out of 23: {t}')
-        if n: field(s, X, y - 28, n * U, 56, 'ink', f'Bar {t}')
-        text(s, X + n * U + 8, y - 34, 90, 68, '0,' if last else str(n), 34, font=TITLE)
-        if last: text(s, X + 60, y - 28, 400, 60, 'the most is 11', 22)
-    rule(s, 0, 530, 1280, 530)
-    text(s, 42, 548, 1190, 110, 'Only Manticore and Echidna pass the first three.\nThey cover 9 and 1 of the 13 bug kinds.', 24)
+    s = slide(prs, 'Few existing tools meet each requirement', notes)
+    X, U = 540, 30
+    text(s, X + 23 * U - 200, 122, 206, 36, '23 tools', 18, 'muted', align='r')
+    for i, (t, sub, n) in enumerate((('Replayable', 'gives the exact steps to rerun', 3), ('Public', 'shares its test data', 7), ('Broad', 'covers more than half of the 13 bug kinds', 7))):
+        y = 220 + i * 168
+        text(s, 42, y - 56, 480, 62, t, 34, font=TITLE); text(s, 42, y + 6, 490, 42, sub, 18, 'muted')
+        field(s, X, y - 46, 23 * U, 92, 'grey', f'Out of 23: {t}'); field(s, X, y - 46, n * U, 92, 'ink', f'Bar {t}')
+        text(s, X + n * U + 12, y - 52, 120, 104, str(n), 54, font=TITLE)
     text(s, 42, 682, 800, 26, 'Counted from Choi et al. 2021, Table II. SMARTIAN not included.', 11, 'muted', name='Source')
     return s
 

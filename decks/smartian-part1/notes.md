@@ -107,3 +107,8 @@ ROUND 2 (after): layout words: cover, big number, loop, lanes, cards+list, colum
     Also wanted with it: a backup page at the very end with the full Table II cropped from PDF p.3 (crop not stored here, public repo).
     Q&A: "replayable 3" counts full ticks only; 2 more are partial (Mythril, teEther) and 3 unknown (sCompile, Harvey, Reguard). The 0 is partly built in: the 13 kinds are the authors' own list, and SMARTIAN was built to cover it.
     Claude's advice: take the bar chart. If taken, item 15 is dropped.
+17. Page 7 bar chart, version 2 (user's text, replaces item 16's layout; picture `draft-bar-chart.png`, code `bar_slide.py`; waiting for the user's OK). Title "Few existing tools meet each requirement". Same order as page 6, same colour: Replayable 3, Public (shares its test data) 7, Broad (more than half of 13 = 7 or more) 7, out of 23. No text block at the bottom. Recounted from Table II: correct.
+    Broad 7+ = Mythril 11, Securify 10, Slither 10, Manticore 9, Remix 7, Harvey 7, ILF 7.
+    Q&A, important: Manticore is in all three bars. Answer: it is a symbolic executor, not a fuzzer, and covers 9 of 13; the paper's claim is that no current FUZZER meets all three (§I).
+    "More than half" is OUR cut-off, not the paper's. Public counts shared data only; tool AND data both public = 6 (Zeus shares data but not the tool).
+    Table II backup page at the very end still wanted.
