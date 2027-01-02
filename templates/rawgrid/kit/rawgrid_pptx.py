@@ -288,6 +288,37 @@ def path(s, pts, w=5, name='Step line'):
     m.line.width = Pt(w); m.line.color.theme_color = COL['ink']; m.line._get_or_add_ln().append(parse_xml(f'<a:miter {NS} lim="800000"/>')); m.name = name; return m
 
 
+def swoop(s, x1, y1, x2, y2, rise=100, w=18, fill='pink', shadow=4, name='Curved arrow'):
+    """Thick curved arrow over the top of things, from (x1, y1) to a tip at (x2, y2). Colour with black border and hard shadow, so pale colours stay visible."""
+    hl, hw = 1.9 * w, 1.35 * w; e = (x2 - 5, y2 - hl); c = ((x1, y1), (x1 + 22, y1 - 1.28 * rise), (e[0] - 9, y1 - 1.28 * rise), e)
+    B = lambda t: [sum(k * p[i] for k, p in zip(((1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3), c)) for i in (0, 1)]
+    up, lo = [], []
+    for n in range(41):
+        t = n / 40; (ax, ay), (bx, by) = B(max(0, t - .01)), B(min(1, t + .01)); d = math.hypot(bx - ax, by - ay); nx, ny = (by - ay) / d, -(bx - ax) / d; x, y = B(t)
+        up.append((x + nx * w / 2, y + ny * w / 2)); lo.append((x - nx * w / 2, y - ny * w / 2))
+    P = [(px(a), px(b)) for a, b in up + [(e[0] + nx * hw, e[1] + ny * hw), (x2, y2), (e[0] - nx * hw, e[1] - ny * hw)] + lo[::-1]]
+    fb = s.shapes.build_freeform(*P[0]); fb.add_line_segments(P[1:], close=True); m = fb.convert_to_shape(); m._element.remove(m._element.find(qn('p:style')))
+    m.fill.solid(); m.fill.fore_color.theme_color = COL[fill]; m.line.color.theme_color = COL['ink']; m.line.width = Pt(2.25)
+    m.line._get_or_add_ln().append(parse_xml(f'<a:miter {NS} lim="800000"/>'))
+    if shadow: m._element.spPr.append(parse_xml(SHADOW(shadow)))
+    m.name = name; return m
+
+
+def animate(s, *clicks):
+    """One list of shapes per mouse click; they simply appear. Everything else is there from the start."""
+    n = iter(range(3, 9999)); P = 'http://schemas.openxmlformats.org/presentationml/2006/main'; out = ''
+    for shapes in clicks:
+        eff = ''.join(f'<p:par><p:cTn id="{next(n)}" presetID="1" presetClass="entr" presetSubtype="0" fill="hold" {"grpId=\"0\" " if sh._element.tag == qn("p:sp") else ""}nodeType="{"withEffect" if i else "clickEffect"}"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                      f'<p:childTnLst><p:set><p:cBhvr><p:cTn id="{next(n)}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{sh.shape_id}"/></p:tgtEl>'
+                      f'<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par>' for i, sh in enumerate(shapes))
+        out += (f'<p:par><p:cTn id="{next(n)}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="{next(n)}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+                f'<p:childTnLst>{eff}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>')
+    bld = ''.join(f'<p:bldP spid="{sh.shape_id}" grpId="0"{"" if sh._element.find(qn("p:nvSpPr")).find(qn("p:cNvSpPr")).get("txBox") else " animBg=\"1\""}/>' for c in clicks for sh in c if sh._element.tag == qn('p:sp'))
+    s._element.append(parse_xml(f'<p:timing xmlns:p="{P}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq">'
+        f'<p:childTnLst>{out}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+        f'</p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>{bld}</p:bldLst></p:timing>'))
+
+
 def background(s, c): s.background.fill.solid(); s.background.fill.fore_color.theme_color = COL[c]
 
 
