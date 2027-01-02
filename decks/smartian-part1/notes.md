@@ -131,3 +131,7 @@ FINAL so far (new page numbers): 6 problem statement (content and icons decided,
 - Page 4: quote marks in two corners and broken corner lines, after a picture the user sent; redrawn in Raw Grid (pink, black border, hard shadow). Kit: `quote_marks`, `quote`.
 - The public copy has a placeholder on page 7 instead of the table.
 - Page 6: the three icons are centred in their columns (user); words stay left-aligned.
+
+## Change list 3 (recorded, NOT built yet; wait for the user's go)
+1. Page 6 title -> "A practical testing tool should meet three requirements" (user's exact words, 2027-01-02). The user says they already changed it, so their own copy of the .pptx may be hand-edited: before the next build, ask for their file and edit that one, or a rebuild will overwrite their changes.
+   When building: also change the title in the outline (slide 6). The speaker notes of page 6 still open with "existing tools ... each has at least one" problem; start with the three requirements instead and leave the shortfall to pages 7 and 8.
